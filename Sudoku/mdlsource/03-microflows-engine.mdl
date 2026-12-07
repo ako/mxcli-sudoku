@@ -71,6 +71,7 @@ begin
   loop $C in $Cells
   begin
     set $want = false;
+    @caption 'Same digit as selection?'
     if $sel > 0 and $C/"Value" = $sel then
       set $want = true;
     end if;
@@ -220,6 +221,7 @@ begin
     "Remaining8" = 9 - $r8,
     "Remaining9" = 9 - $r9);
 
+  @caption 'Board solved?'
   if $correct = $playable and $playable > 0 then
     set $IsSolved = true;
     -- Stamp the finish once, so re-running Refresh on a solved board does
@@ -360,6 +362,7 @@ begin
       set $i = 0;
       while $i < 81
       begin
+        @caption 'Cell in this region?'
         if parseInteger(substring($Regions, $i, 1)) = $rk then
           if $i < 10 then
             set $regIdx = $regIdx + '0' + toString($i);
@@ -496,9 +499,11 @@ begin
           if $u < 9 then
             set $idx = $u * 9 + $j;
           end if;
+          @caption 'Column unit?'
           if $u >= 9 and $u < 18 then
             set $idx = $j * 9 + $u - 9;
           end if;
+          @caption 'Box unit?'
           if $u >= 18 and $u < 27 then
             if $Regions = '' then
               set $bu = $u - 18;
@@ -537,9 +542,11 @@ begin
                 if $u < 9 then
                   set $idx = $u * 9 + $j;
                 end if;
+                @caption 'Column unit?'
                 if $u >= 9 and $u < 18 then
                   set $idx = $j * 9 + $u - 9;
                 end if;
+                @caption 'Box unit?'
                 if $u >= 18 and $u < 27 then
                   if $Regions = '' then
                     set $bu = $u - 18;
@@ -1360,22 +1367,27 @@ begin
       -- A region edge is wherever the next square along belongs to a different
       -- region. The outer border is drawn by the board frame, so the last
       -- column and row need no rule of their own.
+      @caption 'Region edge right?'
       if $c < 8 and substring($regions, $i, 1) != substring($regions, $i + 1, 1) then
         set $cls = $cls + ' sd-br';
       end if;
+      @caption 'Region edge below?'
       if $r < 8 and substring($regions, $i, 1) != substring($regions, $i + 9, 1) then
         set $cls = $cls + ' sd-bb';
       end if;
     else
+      @caption 'Box edge right?'
       if $c = 2 or $c = 5 then
         set $cls = $cls + ' sd-br';
       end if;
+      @caption 'Box edge below?'
       if $r = 2 or $r = 5 then
         set $cls = $cls + ' sd-bb';
       end if;
     end if;
     -- Sudoku X: tint the two diagonals so the extra rule is visible on the
     -- board rather than only in the rules text. The centre square is on both.
+    @caption 'On a diagonal?'
     if $isDiagonal and ($r = $c or $r + $c = 8) then
       set $cls = $cls + ' sd-diag';
     end if;
@@ -1496,6 +1508,7 @@ begin
     set $sc = $i - $sr * 3;
     set $la = (6 + $sr) * 9 + 6 + $sc;
     set $lb = $sr * 9 + $sc;
+    @caption 'Given in either grid?'
     if substring($puzA, $la, 1) != '0' or substring($puzB, $lb, 1) != '0' then
       set $puzA = substring($puzA, 0, $la) + substring($solA, $la, 1)
                 + substring($puzA, $la + 1, 80 - $la);
@@ -1521,6 +1534,7 @@ begin
     set $inA = $r < 9 and $c < 9;
     set $inB = $r >= 6 and $c >= 6;
 
+    @caption 'Outside both grids?'
     if $inA = false and $inB = false then
       -- A corner no grid reaches: a placeholder that holds its slot in the flow
       $Void = create Sudoku."Cell" (
@@ -1543,14 +1557,17 @@ begin
       -- Heavy rules fall on each grid's own 3x3 lines and its outer edge. A
       -- shared square belongs to both grids, so it takes the union.
       set $cls = 'sd-cell';
+      @caption 'Box edge right?'
       if ($inA and ($c = 2 or $c = 5 or $c = 8))
          or ($inB and ($c = 8 or $c = 11 or $c = 14)) then
         set $cls = $cls + ' sd-br';
       end if;
+      @caption 'Box edge below?'
       if ($inA and ($r = 2 or $r = 5 or $r = 8))
          or ($inB and ($r = 8 or $r = 11 or $r = 14)) then
         set $cls = $cls + ' sd-bb';
       end if;
+      @caption 'Shared square?'
       if $inA and $inB then
         set $cls = $cls + ' sd-shared';
       end if;

@@ -3100,7 +3100,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
 | 54A / 54B / 54C — the page round-trip | closed | closed | closed | closed |
 | 56 — written widget nodes build to CE0463 | not re-measured | not re-measured | not re-measured | not re-measured |
-| `layout flows` introduces MPR008 overlaps | open, 2 | open, 2 | open, 2 | open, 2 ([#684](https://github.com/ako/mxcli/issues/684)) |
+| `layout flows` introduces MPR008 overlaps | open, 2 | open, 2 | open, 2 | **1** ([#684](https://github.com/ako/mxcli/issues/684)) — one resolved by #78 |
 | 62 / 64 — `mdl 2` and `mdl 1` readiness | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | page round-trip pass 1, pages reported `Unchanged` | 16 of 20 | 16 of 20 | **17 of 20** | 17 of 20 |
 | page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | 20 of 20 | 20 of 20 |
@@ -3118,13 +3118,14 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 73 — `SEC013`, security level Off ignores every grant | — | — | **new** | accepted, not a defect — security is deliberately off |
 | 75 — `verify`, a single regression gate | — | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 |
 | 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
-| 77 — `CONV012` tightened: condition reused as a caption | — | — | 0 | **22 info**, accurate — not yet acted on |
+| 77 — `CONV012` tightened: condition reused as a caption | — | — | 0 | **22 info** → **0, captions written (#78)** |
+| 79 — `MDL108` misses a `drop` of a microflow, page or enumeration still used | — | — | — | **new**, 24 mxbuild errors after a clean `check` |
 | 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 |
 | 76 — `MPR020`, domain model never laid out | — | — | **new rule**, 0 | 0 |
 | 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
 | 75 — `MDL108`, dropping a member a document still uses | — | **new** | holds | holds |
 | 75 — `MPR019`, unindexed XPath constraint | — | **new**, 5 info | 5 info | 5 info |
-| lint total | 486 → **446** after #74 | **451** | 451 | **473** — +22 `CONV012`, 0 errors |
+| lint total | 486 → **446** after #74 | **451** | 451 | **450** after #78, 0 errors |
 | 71 — `check --references` misses the target of 9 of 11 statement forms | **FIXED — 11 of 11** | stays fixed | **closed** | stays fixed |
 
 `495b1c2` carries **271 non-merge commits** over `04785b2ae`, across v0.34.0 and
@@ -6752,6 +6753,154 @@ with 0 commits ahead, that was a fast-forward, not a rebase.
 271 commits is far more than one small project can exercise: `feat(cdc)`,
 the OData and business-event work, and most of the 29 `check` additions have no
 construct here to fire on. Recorded as untested rather than as passing.
+
+---
+
+## 78. Writing the 22 decision captions: eight loop bodies, and one `MPR008` overlap gone
+
+> **`CONV012` 22 → 0.** Each caption is a short question naming the decision, not
+> a restatement of its condition. Getting them into the stored model took eight
+> `replace body of <loop>` statements, because a caption on a decision inside a
+> loop is exactly what `create or modify microflow` will not splice.
+
+The captions, read out of the surrounding code rather than paraphrased from the
+condition:
+
+| flow | condition | caption |
+|---|---|---|
+| `ACT_ApplyValue` | `$Game/NotesMode and $Cell/Value = empty` | `Pencil a note?` |
+| `ACT_LogMove` | `$Game = empty or $Cell = empty` | `Nothing to log?` |
+| `ACT_DealGame` | `$c < 8 and substring($regions …) != substring(…$i + 1…)` | `Region edge right?` |
+| `ACT_DealGame` | `$r < 8 and substring($regions …) != substring(…$i + 9…)` | `Region edge below?` |
+| `ACT_DealGame` | `$c = 2 or $c = 5` | `Box edge right?` |
+| `ACT_DealGame` | `$r = 2 or $r = 5` | `Box edge below?` |
+| `ACT_DealGame` | `$isDiagonal and ($r = $c or $r + $c = 8)` | `On a diagonal?` |
+| `ACT_DealMix` | `substring($puzA …) != '0' or substring($puzB …) != '0'` | `Given in either grid?` |
+| `ACT_DealMix` | `$inA = false and $inB = false` | `Outside both grids?` |
+| `ACT_DealMix` | `($inA and ($c = 2…)) or ($inB and ($c = 8…))` | `Box edge right?` |
+| `ACT_DealMix` | `($inA and ($r = 2…)) or ($inB and ($r = 8…))` | `Box edge below?` |
+| `ACT_DealMix` | `$inA and $inB` | `Shared square?` |
+| `ACT_MarkPeers` | `$sel > 0 and $C/Value = $sel` | `Same digit as selection?` |
+| `ACT_Refresh` | `$correct = $playable and $playable > 0` | `Board solved?` |
+| `ACT_SolveGrid` | `parseInteger(substring($Regions, $i, 1)) = $rk` | `Cell in this region?` |
+| `ACT_SolveGrid` ×2 | `$u >= 9 and $u < 18` | `Column unit?` |
+| `ACT_SolveGrid` ×2 | `$u >= 18 and $u < 27` | `Box unit?` |
+| `SUB_ValidateGrid` | `$verdict = 'OK' and find($Grid, '0') >= 0` | `Grid incomplete?` |
+| `SUB_ValidateGrid` | `$verdict = 'OK' and length($seen) != 9` | `Unit not nine squares?` |
+| `TST_GenMixValid` | `substring($a …) != substring($b …)` | `Overlap mismatch?` |
+
+`ACT_SolveGrid`'s pair is the clearest case for the rule: `$u` is a unit index,
+0–8 rows, 9–17 columns, 18–26 boxes. `$u >= 9 and $u < 18` tells a reader
+nothing; `Column unit?` tells them everything, and the condition is still one
+click away. That is the whole value of the rule, and it is invisible until you
+read the code around the decision — which is why this was never scriptable from
+the condition text.
+
+### Eight loop bodies, because a caption is a change to a decision
+
+Three flows took the captions by ordinary splice (`ACT_ApplyValue`,
+`ACT_LogMove`, `ACT_Refresh` — all top-level decisions). The other six refused:
+
+```
+✗ exec would refuse this statement: create or modify microflow Sudoku.ACT_DealGame:
+  … the While at (2367, 1150) changes inside its body: a decision in it (the If at
+  (1490, 80)) is changed or taken out; inside a loop body the splice inserts, drops
+  and replaces plain activities only — not a decision …        [MDL-V1-REBUILD]
+```
+
+Same wall as #74, six times over. Rather than hand-write six extractions, I
+computed which loops actually needed rebuilding by walking the source and
+recording the **outermost** enclosing loop of every caption added — one replace
+of an outer body covers every nested decision inside it:
+
+| flow | loops to rebuild |
+|---|---|
+| `ACT_DealGame` | `while $i < 81` **@2** |
+| `ACT_DealMix` | `while $i < 9`, `while $i < 225` |
+| `ACT_MarkPeers` | `loop $C in $Cells` |
+| `ACT_SolveGrid` | `while $rk < 9`, `while $progress and $guard < 60` |
+| `SUB_ValidateGrid` | `while $u < 9 and $verdict = 'OK'` |
+| `TST_GenMixValid` | `while $i < 3 and $verdict = 'OK'` |
+
+Two things that analysis caught which reading the error messages would not:
+
+- **`ACT_DealGame` has two loops with the identical header `while $i < 81`.** My
+  extractor refused with `AMBIGUOUS: 2 loops match` instead of taking the first,
+  and the captions turned out to be in the **second** (the cell-styling pass, not
+  the digit-placing one), so the target carries `@2`. A generator that silently
+  picked occurrence 1 would have rebuilt the wrong loop with the wrong body —
+  and it would have checked clean.
+- **The refusals named inner loops, not the ones to replace.** `TST_GenMixValid`'s
+  message pointed at `while $j < 3 and $verdict = 'OK'`; the caption's outermost
+  enclosing loop is `while $i < 3 …`. Following the message literally would have
+  left the outer loop's copy of the decision untouched and needed a second round.
+
+All eight passed `check` before anything was written, the whole sequence was
+rehearsed on a scratch copy first, and only then applied.
+
+### Result
+
+| | before | after |
+|---|---|---|
+| `CONV012` | 22 | **0** |
+| `MPR008` — overlapping activities | 2 | **1** |
+| lint total | 473 | **450**, 0 errors |
+| `mx check` | 0 errors | 0 errors |
+| tests | 44 of 44 | 44 of 44 |
+| page round trip pass 2 | 20 of 20 | 20 of 20 |
+| microflow round trip | 50 of 50 | 50 of 50 |
+
+**One of [#684](https://github.com/ako/mxcli/issues/684)'s two `MPR008` overlaps
+is gone**, unasked: rebuilding those loop bodies re-laid out the activities
+inside them and resolved one. The gate reported it as the thing gates almost
+never report:
+
+```
+lint     PASSED   0 new, 450 pre-existing (357 warnings, 93 info), 1 resolved
+```
+
+That `1 resolved` is [#2506](https://github.com/ako/mxcli/issues/2506)'s fix
+doing its job on a real improvement rather than on the probe I filed it with.
+Nice to see the loop close: found by accident while testing the gate, filed,
+fixed upstream in two days, and now reporting actual progress on this project.
+
+Baseline re-recorded at **450 findings from 70 rules** — the 22 are gone because
+they were *fixed*, not accepted, and the five new rules of #77 are now recorded
+so the "ran and are not in the baseline's recorded rules" note is quiet again.
+
+---
+
+## 79. `MDL108` catches a dropped attribute still in use, but not a dropped microflow, page or enumeration
+
+> **Found while weighing whether to rebuild six flows by dropping them.** A
+> script that drops a microflow seven documents call reports `Check passed!`, and
+> `mx check` then reports **24 errors**. The attribute case is the control: it is
+> caught, with a message naming every user.
+
+`MDL108` arrived in #75 and is one of the strongest checks this project has met —
+dropping `Game.Message` names all seven documents still using it and the exact
+mxbuild errors to expect. Its coverage, though, is narrower than the symmetrical
+cases. Each row below drops something other documents still use, on a fresh copy:
+
+| dropped | `check --references` | `exec` | `mx check` after |
+|---|---|---|---|
+| **microflow** `ACT_DealGame` (7 callers) | **missed** — `Check passed!` | warns | **24 errors** |
+| **page** `Game_Play` (shown by flows) | **missed** | warns | **10 errors** |
+| **attribute** `Game.Message` (7 users) | **CAUGHT** — `MDL108` | warns | 9 errors |
+| **enumeration** `Variant` (used in flows) | **missed** | warns | **15 errors** |
+
+`exec` warns in every case, so nothing is silent — my first reading of the
+microflow case said "no warning at all", which was wrong: the warning was there
+and my `grep` for `^Error:` had cut it. Corrected before filing anything.
+
+So this is a coverage gap, not a safety hole, and exactly the shape of
+[#1821](https://github.com/ako/mxcli/issues/1821): one statement form checked,
+the symmetrical ones not, with the checked one's message as the model for what
+the others should say. The practical cost is the same too — `check` is the
+documented pre-flight, and a refactor that drops a flow passes it and then fails
+the build.
+
+**Not filed.** Recorded here; worth an issue on the #1821 pattern if wanted.
 
 ---
 

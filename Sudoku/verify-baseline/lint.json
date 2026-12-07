@@ -23,6 +23,9 @@
     "CONV017",
     "CONV020",
     "CONV021",
+    "CONV022",
+    "CONV023",
+    "CONV024",
     "CUSTOM001",
     "CUSTOM002",
     "DESIGN001",
@@ -48,6 +51,8 @@
     "MPR018",
     "MPR019",
     "MPR020",
+    "MPR021",
+    "MPR022",
     "QUAL001",
     "QUAL002",
     "QUAL003",
@@ -2457,13 +2462,6 @@
     },
     {
       "rule": "MPR008",
-      "document": "Sudoku.ACT_DealGame",
-      "documentId": "d359e4fb-b6b8-4c06-a759-535f06aa5be1",
-      "documentType": "microflow",
-      "message": "Activities '(merge)' (2355,80) and '(merge)' (2360,80) overlap in microflow 'Sudoku.ACT_DealGame'. Each MDL statement that creates a canvas activity needs its own @position annotation."
-    },
-    {
-      "rule": "MPR008",
       "document": "Sudoku.ACT_Refresh",
       "documentId": "5e7b80bc-f563-4785-a8c6-6818d19ca51b",
       "documentType": "microflow",
@@ -2474,21 +2472,21 @@
       "document": "Sudoku.ACT_SolveGrid",
       "documentId": "848d4a49-4b61-4d3b-ab1f-8a97d323c326",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (2455,80) lies outside the loop 'loop' that contains it (box 14305x860) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (2475,80) lies outside the loop 'loop' that contains it (box 14960x860) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
       "document": "Sudoku.ACT_SolveGrid",
       "documentId": "848d4a49-4b61-4d3b-ab1f-8a97d323c326",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (4712,80) lies outside the loop 'loop' that contains it (box 23619x1060) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (4875,80) lies outside the loop 'loop' that contains it (box 24681x1060) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
       "document": "Sudoku.ACT_SolveGrid",
       "documentId": "848d4a49-4b61-4d3b-ab1f-8a97d323c326",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (630,80) lies outside the loop 'loop' that contains it (box 1260x335) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (650,80) lies outside the loop 'loop' that contains it (box 1300x335) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
@@ -2537,7 +2535,7 @@
       "document": "Sudoku.SUB_ValidateGrid",
       "documentId": "996145a0-157f-46b3-af41-ac50bd2f7cf3",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (1242,80) lies outside the loop 'loop' that contains it (box 2735x335) in microflow 'Sudoku.SUB_ValidateGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (1255,80) lies outside the loop 'loop' that contains it (box 2761x335) in microflow 'Sudoku.SUB_ValidateGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
