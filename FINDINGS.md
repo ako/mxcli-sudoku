@@ -3119,7 +3119,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 75 — `verify`, a single regression gate | — | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 |
 | 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
 | 77 — `CONV012` tightened: condition reused as a caption | — | — | 0 | **22 info** → **0, captions written (#78)** |
-| 79 — `MDL108` misses a `drop` of a microflow, page or enumeration still used | — | — | — | **new**, 24 mxbuild errors after a clean `check` |
+| 79 — `MDL108` misses a `drop` of a document still in use | — | — | — | **new**, filed as [#2915](https://github.com/ako/mxcli/issues/2915) |
 | 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 |
 | 76 — `MPR020`, domain model never laid out | — | — | **new rule**, 0 | 0 |
 | 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
@@ -6870,7 +6870,7 @@ so the "ran and are not in the baseline's recorded rules" note is quiet again.
 
 ---
 
-## 79. `MDL108` catches a dropped attribute still in use, but not a dropped microflow, page or enumeration
+## 79. `MDL108` covers a dropped domain-model member, not a dropped document — filed as #2915
 
 > **Found while weighing whether to rebuild six flows by dropping them.** A
 > script that drops a microflow seven documents call reports `Check passed!`, and
@@ -6882,25 +6882,56 @@ dropping `Game.Message` names all seven documents still using it and the exact
 mxbuild errors to expect. Its coverage, though, is narrower than the symmetrical
 cases. Each row below drops something other documents still use, on a fresh copy:
 
-| dropped | `check --references` | `exec` | `mx check` after |
-|---|---|---|---|
-| **microflow** `ACT_DealGame` (7 callers) | **missed** — `Check passed!` | warns | **24 errors** |
-| **page** `Game_Play` (shown by flows) | **missed** | warns | **10 errors** |
-| **attribute** `Game.Message` (7 users) | **CAUGHT** — `MDL108` | warns | 9 errors |
-| **enumeration** `Variant` (used in flows) | **missed** | warns | **15 errors** |
+Re-measured on `45db12f9e` before filing, and the line falls between
+**documents** and **domain-model members**, not where I first put it:
 
-`exec` warns in every case, so nothing is silent — my first reading of the
-microflow case said "no warning at all", which was wrong: the warning was there
-and my `grep` for `^Error:` had cut it. Corrected before filing anything.
+| dropped | `check --references` | `mx check` after |
+|---|---|---|
+| **microflow** `ACT_DealGame` (6 callers) | **`Check passed!`** | **24 errors** |
+| **page** `Game_Play` | **`Check passed!`** | **10 errors** |
+| **enumeration** `Variant` | **`Check passed!`** | **15 errors** |
+| **nanoflow** `NF_ToggleNotes` (2 callers) | **`Check passed!`** | **2 errors** |
+| attribute `Game.Message` (7 users) | `MDL108` ✔ | 9 |
+| association `Move_Game` | caught ✔ | 5 |
+| entity `Cell` | caught ✔ | 135 |
 
-So this is a coverage gap, not a safety hole, and exactly the shape of
-[#1821](https://github.com/ako/mxcli/issues/1821): one statement form checked,
-the symmetrical ones not, with the checked one's message as the model for what
-the others should say. The practical cost is the same too — `check` is the
-documented pre-flight, and a refactor that drops a flow passes it and then fails
-the build.
+So `MDL108` does exactly what its own description says — "an attribute, entity or
+association" — and the gap is that no equivalent exists for a document. My first
+note had `association` untested and guessed the split wrongly as
+"attribute vs everything else".
 
-**Not filed.** Recorded here; worth an issue on the #1821 pattern if wanted.
+Two details the verbatim output gave up, both sharper than the bare table:
+
+- **The check's own summary line sits right beside the gap.** It prints
+  `✓ … no unstated member drops, no drop of a member still in use, …`. That is
+  true, and strictly about *members* — but a reader who has just written
+  `drop microflow` reads it as covering their statement.
+- **`exec` warns about grants, not about the references it breaks.** For a
+  microflow or page it names the grants it removed and how to re-grant them, and
+  says nothing about the six callers now dangling. The attribute case does the
+  opposite and does it well, naming every user and the exact mxbuild codes. So
+  "exec warns" — which is what I wrote first — is true but not reassuring: the
+  warning is about something else.
+
+**Filed as [#2915](https://github.com/ako/mxcli/issues/2915).** Checked against
+[#2468](https://github.com/ako/mxcli/issues/2468) first, which is a false
+negative *inside* `MDL108`'s attribute scope (an attribute reached through a
+snippet parameter is missing from the catalog); here the references are in the
+catalog — `LIST CALLERS OF` finds all six — and the statement form simply is not
+checked. Same shape as [#1821](https://github.com/ako/mxcli/issues/1821), which
+was fixed by extending the check to the symmetrical forms.
+
+**A harness note, because it nearly produced a fabricated issue.** The first
+re-run put a label with a space into a path variable, so `tar` and `cd` took it
+as two arguments, every row ran against an empty directory — and every row still
+printed `check=missed`. Five rows of "confirmed" from a test that measured
+nothing. The tell was the `mx check` column coming back blank. The table above
+is from a harness that asserts the project exists, that `exec` actually wrote
+something, and that `mx check` returned a verdict, before it records a row.
+Third time this document has caught a harness agreeing with its author
+(#51, #71, #78's ambiguous loop) — the pattern is now reliable enough to plan
+for: **a sweep that confirms a hypothesis on every row has not been validated
+until something in it has failed.**
 
 ---
 
