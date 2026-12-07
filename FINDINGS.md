@@ -3094,7 +3094,7 @@ a regression would be visible rather than silently overwritten — which is exac
 what caught #51, then its fix trading one failure for another in #52, and then
 #57.
 
-| Finding | `main @ 5897690cd` (v0.29.0) | nightly `3eadb56d6` | `main @ 8bf601162` | **`main @ 04785b2ae`** |
+| Finding | nightly `3eadb56d6` | `main @ 8bf601162` | `main @ 04785b2ae` | **`main @ 495b1c2`** (v0.35.0) |
 |---|---|---|---|---|
 | 46–55, 57–61, 63 and the `-dirty` version string | fixed | fixed | fixed | fixed |
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
@@ -3116,20 +3116,21 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 72 — `E015`, a new always-true-comparison warning | — | **new**, correct both ways | holds | holds |
 | 73 — `CONV021`, change/create then commit as two activities | — | — | **new**, 20 true positives | **0 — fixed in #74** |
 | 73 — `SEC013`, security level Off ignores every grant | — | — | **new** | accepted, not a defect — security is deliberately off |
-| 75 — `verify`, a single regression gate | — | — | **new command**, adopted as `scripts/verify.sh` | the gate's first real pass — clean |
-| 76 — `MPR020`, domain model never laid out | — | — | — | **new rule**, 0 findings here |
-| 75 — `verify` drops the lint stage's resolved count | — | — | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** — `1 resolved` in text and JSON |
-| 75 — `MDL108`, dropping a member a document still uses | — | — | **new** | holds |
-| 75 — `MPR019`, unindexed XPath constraint | — | — | **new**, 5 info | 5 info |
-| lint total | 465 | 486 → **446** after #74 | **451** | 451 — unchanged |
-| 71 — `check --references` misses the target of 9 of 11 statement forms | [#1821](https://github.com/ako/mxcli/issues/1821) | **FIXED — 11 of 11** | stays fixed | stays fixed — issue **closed** |
+| 75 — `verify`, a single regression gate | — | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 |
+| 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
+| 77 — `CONV012` tightened: condition reused as a caption | — | — | 0 | **22 info**, accurate — not yet acted on |
+| 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 |
+| 76 — `MPR020`, domain model never laid out | — | — | **new rule**, 0 | 0 |
+| 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
+| 75 — `MDL108`, dropping a member a document still uses | — | **new** | holds | holds |
+| 75 — `MPR019`, unindexed XPath constraint | — | **new**, 5 info | 5 info | 5 info |
+| lint total | 486 → **446** after #74 | **451** | 451 | **473** — +22 `CONV012`, 0 errors |
+| 71 — `check --references` misses the target of 9 of 11 statement forms | **FIXED — 11 of 11** | stays fixed | **closed** | stays fixed |
 
-`04785b2ae` carries 70 non-merge commits over `8bf601162`. Every correctness row
-held, and this was the first pass driven by the committed gate rather than a
-hand-rolled sweep. **Both issues this project filed upstream are now closed and
-verified fixed**: [#1821](https://github.com/ako/mxcli/issues/1821) and
-[#2506](https://github.com/ako/mxcli/issues/2506), the latter two days after
-filing. Full write-up in #76.
+`495b1c2` carries **271 non-merge commits** over `04785b2ae`, across v0.34.0 and
+v0.35.0. The gate **failed** for the first time on a real regression — one new
+`MPR021` warning, exit 18, stage 2 never reached — which is the whole reason it
+exists. Fixed, and everything else held. Full write-up in #77.
 
 Both 2026-10-23 builds measure **identically** on every row. `a059cb3c7` carried a
 large cluster of describe-round-trip commits and `c289c6e25` adds one more
@@ -6623,6 +6624,134 @@ user rather than as its author is the pass where the noise became obvious.
 measures, and the navigation work is untested here: this project has one
 `Responsive` profile with a single menu item, which exercises almost none of it.
 Recorded as untested rather than as passing.
+
+---
+
+## 77. The gate's first real catch: `MPR021` fails the build, and `layout` says it cannot fix it
+
+> **271 non-merge commits across v0.34.0 and v0.35.0, and the gate earned its
+> keep.** It failed with exit 18 on one new warning and refused to run stage 2.
+> The warning was right, the tool's own suggested remedy was honest about not
+> being able to fix it, and the fix was a one-line placement by hand.
+
+```
+$ scripts/verify.sh
+  lint     FAILED   23 new (22 below the failure threshold: 22 info), 451 pre-existing
+      [warning] MPR021 Move_Game: The association line 'Move_Game' on the Sudoku
+                domain model diagram runs through Cell, which it does not connect.
+Result: FAILED (exit 18)
+verify: the gate failed (exit 18) — stopping before stage 2
+```
+
+Thirteen seconds to a clear verdict on a 271-commit hop. Every previous pass in
+this document reached that conclusion by reading five or six command outputs and
+comparing them against remembered numbers.
+
+### What the 23 new findings were
+
+| rule | severity | count | status |
+|---|---|---|---|
+| `MPR021` (AssociationCrossesEntity) | **warning** | 1 | new rule — true positive, **fixed** |
+| `CONV012` (ExclusiveSplitCaption) | info | 22 | **existing** rule, tightened — accurate, not yet acted on |
+
+Worth separating those two, because the note above the result only covered half:
+
+```
+Note: CONV022, CONV023, CONV024, MPR021, MPR022 ran and are not in the
+      baseline's recorded rules; all their findings are reported as new.
+```
+
+`CONV012` is **not** in that list — it was already among the baseline's 65
+recorded rules with **0 findings**, and now reports 22. So its logic was widened
+in this batch, from "caption is empty" to also "caption is the whole condition
+repeated". A rule going 0 → 22 without appearing in the new-rules note is the
+case the note cannot flag, and the only way to tell the two apart is to check the
+baseline's recorded rules against its findings, which is what I did rather than
+assume all 23 came from the five named rules.
+
+### `MPR021`, and a remedy that admits its limits
+
+```
+→ Run 'mxcli layout --module Sudoku': it keeps cross-module lines clear and
+  orders each column for the fewest crossings. A line between entities several
+  columns apart can still need an entity moved by hand.
+```
+
+That last sentence turned out to be exactly this project's case. `Game`, `Cell`
+and `Move` all sat at `y=100`; `Move` references both `Game` and `Cell`, so
+layout puts them in columns 0, 1, 2 of one row and the `Move_Game` line must
+cross the `Cell` box. `mxcli layout --dry-run` says so itself:
+
+```
+Sudoku: crossings 1 -> 1 (lines crossing lines 0 -> 0, lines through a box 1 -> 1)
+```
+
+**It would have moved all three entities and fixed nothing** — and it says that
+before you run it. A suggestion that names its own failure case, and a `--dry-run`
+that proves it in one line, is the counter-example to #63, where a message named
+a replacement that silently changed meaning.
+
+Fixed by taking `Cell` off that row: `alter entity Sudoku."Cell" set position
+(400, 340)`. Probed for the minimum that works — `y=300` still reports
+`MPR021=1`, because the box itself intersects the line; `y=340` clears it. Both
+`mdlsource/01-domain-model.mdl` (so a build from scratch is right) and the stored
+model (because `create entity if not exists` only places an entity it creates)
+carry it, with the reason in a comment so the next person does not "tidy" the
+three entities back into one row.
+
+### `CONV022`'s zero vouches for #74
+
+`CONV022 (CommitSkipsBeforeCommit)` flags `commit without events` on an entity
+that has a before-commit handler, which then does not run. This project now has
+**21** `commit without events` statements, and #74 created several of them by
+folding `change`+`commit` pairs into one activity with `commit without events`.
+If any entity had a before-commit handler, that refactor would have silently
+disabled it.
+
+`CONV022` reports 0, and the reason is checkable rather than lucky:
+`CATALOG.ENTITY_EVENT_HANDLERS` has **0 rows**. So there was never an event
+handler to skip, and last month's fold is sound for a reason, not by chance. A
+new rule retroactively clearing an old refactor is the nicest thing a linter has
+done for this project.
+
+`CONV023` (partial commit on error), `CONV024` (commit before validation) and
+`MPR022` (agent/MCP documents naming a document the project lacks) also report 0.
+
+### The 22 `CONV012` findings are real, and left alone on purpose
+
+```
+ℹ Exclusive split in 'Sudoku.ACT_ApplyValue' is captioned with its whole condition
+  ($Game/NotesMode and $Cell/Value = empty). Studio Pro draws the caption inside
+  the diamond, where a long condition wraps mid-token.
+  → Caption the decision with a short phrase, e.g. 'Order valid?'
+```
+
+Accurate: 22 decisions across the engine flows use the condition as the caption.
+The remedy needs a human-meaningful phrase per decision — `'Notes mode?'`,
+`'Square empty?'` — which is judgment, not a transformation, so it is not
+something to script. The rule rates them `info`, the gate passes with them
+(`22 below the failure threshold`), and **the baseline was deliberately not
+re-recorded**, so they keep being reported rather than quietly absorbed.
+
+That leaves the gate reporting 22 new findings on every run, which is the noise
+problem #76 was about — so this is a decision with a short shelf life, not a
+resting state. Either the captions get written or the findings get accepted into
+the baseline on purpose; what should not happen is a third pass where the 22 are
+still scrolling past unread.
+
+### Everything else held
+
+Pages 17/20 pass 1 and **20/20 pass 2**, microflows 50/50, `mx check` 0 errors,
+tests 44/44, `brain check` OK. The branch was fast-forwarded onto `main` first:
+PR #22 merged on 2 December, so per this repo's convention follow-up work
+restarts from the default branch rather than stacking on merged history — and
+with 0 commits ahead, that was a fast-forward, not a rebase.
+
+### Not reached
+
+271 commits is far more than one small project can exercise: `feat(cdc)`,
+the OData and business-event work, and most of the 29 `check` additions have no
+construct here to fire on. Recorded as untested rather than as passing.
 
 ---
 

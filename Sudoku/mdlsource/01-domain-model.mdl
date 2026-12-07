@@ -97,7 +97,10 @@ create entity if not exists Sudoku."Game" (
  * Row/Col are zero-based (0..8). CellClass is precomputed at deal time so
  * the page can style the 3x3 box borders without a large inline expression.
  */
-@position(400, 100)
+-- Off the Game--Move row on purpose: with all three entities on y=100 the
+-- Move_Game line runs straight through the Cell box (MPR021). `mxcli layout`
+-- cannot fix it — it keeps the three in one row — so this row is set by hand.
+@position(400, 340)
 create entity if not exists Sudoku."Cell" (
   /** Zero-based row index, 0..8 */
   "Row": integer default 0,
