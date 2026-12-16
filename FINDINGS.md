@@ -3094,7 +3094,7 @@ a regression would be visible rather than silently overwritten — which is exac
 what caught #51, then its fix trading one failure for another in #52, and then
 #57.
 
-| Finding | nightly `3eadb56d6` | `main @ 8bf601162` | `main @ 04785b2ae` | **`main @ 495b1c2`** (v0.35.0) |
+| Finding | `main @ 8bf601162` | `main @ 04785b2ae` | `main @ 495b1c2` (v0.35.0) | **`main @ beebe0e03`** (v0.38.0) |
 |---|---|---|---|---|
 | 46–55, 57–61, 63 and the `-dirty` version string | fixed | fixed | fixed | fixed |
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
@@ -3118,20 +3118,21 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 73 — `SEC013`, security level Off ignores every grant | — | — | **new** | accepted, not a defect — security is deliberately off |
 | 75 — `verify`, a single regression gate | — | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 |
 | 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
-| 77 — `CONV012` tightened: condition reused as a caption | — | — | 0 | **22 info** → **0, captions written (#78)** |
-| 79 — `MDL108` misses a `drop` of a document still in use | — | — | — | **new**, filed as [#2915](https://github.com/ako/mxcli/issues/2915) |
+| 77 — `CONV012` tightened: condition reused as a caption | — | 0 | **22 info** → **0 (#78)** | 0 |
+| 80 — `CONV029` names six unused Marketplace modules | — | — | — | **new**, 6 info — confirms the spec's "do not copy" list |
+| 79 — `MDL108` misses a `drop` of a document still in use | — | — | **new**, [#2915](https://github.com/ako/mxcli/issues/2915) | open |
 | 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 |
 | 76 — `MPR020`, domain model never laid out | — | — | **new rule**, 0 | 0 |
 | 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
 | 75 — `MDL108`, dropping a member a document still uses | — | **new** | holds | holds |
 | 75 — `MPR019`, unindexed XPath constraint | — | **new**, 5 info | 5 info | 5 info |
-| lint total | 486 → **446** after #74 | **451** | 451 | **450** after #78, 0 errors |
+| lint total | **451** | 451 | **450** after #78 | **456** — +6 `CONV029` info, 0 errors |
 | 71 — `check --references` misses the target of 9 of 11 statement forms | **FIXED — 11 of 11** | stays fixed | **closed** | stays fixed |
 
-`495b1c2` carries **271 non-merge commits** over `04785b2ae`, across v0.34.0 and
-v0.35.0. The gate **failed** for the first time on a real regression — one new
-`MPR021` warning, exit 18, stage 2 never reached — which is the whole reason it
-exists. Fixed, and everything else held. Full write-up in #77.
+`beebe0e03` carries 199 non-merge commits over `495b1c2`, across v0.36.0, v0.37.0
+and v0.38.0. The gate passes: every correctness row held and the only movement is
+six new `CONV029` info findings, which name exactly the unused dependencies the
+specification had independently flagged the day before. Full write-up in #80.
 
 Both 2026-10-23 builds measure **identically** on every row. `a059cb3c7` carried a
 large cluster of describe-round-trip commits and `c289c6e25` adds one more
@@ -6932,6 +6933,101 @@ Third time this document has caught a harness agreeing with its author
 (#51, #71, #78's ambiguous loop) — the pattern is now reliable enough to plan
 for: **a sweep that confirms a hypothesis on every row has not been validated
 until something in it has failed.**
+
+---
+
+## 80. v0.38.0: ten new rules, and `CONV029` independently names the spec's "do not copy" list
+
+> **199 non-merge commits across three releases, gate clean.** Six new findings,
+> all from one rule, and all six name dependencies the specification written the
+> previous day had already marked as droppable — arrived at from the other
+> direction.
+
+`scripts/verify.sh` on `beebe0e03`: lint `6 new (6 info), 450 pre-existing`,
+`mx check` 0 errors, pages 17/20 pass 1 and **20/20 pass 2**, microflows 50/50,
+tests 44/44, `brain check` OK, exit 0.
+
+### Ten new rules, six findings
+
+The gate's note named "ARCH004, ARCH005, CONV026, CONV027, CONV028, CONV029,
+PERF002, PERF003 and 1 more" — comparing the baseline's recorded rules against
+the current set gives **ten**: the eight named plus `CONV025` and `PERF004`.
+Worth doing that diff rather than trusting the abbreviation; "and 1 more" was two.
+
+| rule | what it looks for | findings here |
+|---|---|---|
+| `CONV029` UnusedMarketplaceModule | a Marketplace module nothing references | **6** |
+| `ARCH004` MultiContextModule | a module whose documents form several clusters | 0 |
+| `ARCH005` MarketplaceInternalUse | app code reaching into a module's internals | 0 |
+| `CONV026` ValidationStopsAtFirstFailure | validation that returns on the first bad field | 0 |
+| `CONV027` LiteralEndpoint | a REST URL written as a literal | 0 |
+| `CONV028` DuplicatePageDataSource | two widgets loading the same data on one page | 0 |
+| `PERF002` QueryPerIteration | a retrieve or connector call inside a loop (N+1) | 0 |
+| `PERF003` InMemoryAggregation | aggregating in the flow instead of the database | 0 |
+| `PERF004` NestedLoopJoin | two lists matched with nested loops (N×M) | 0 |
+| `CONV025` ScatteredCommits | one entry point committing an entity in several flows | off by default |
+
+The zeros are worth a sentence, because three of them are the rules most likely
+to fire on an engine like this one. `PERF002`, `PERF003` and `PERF004` all look
+for database work inside loops — and this app's loops are string arithmetic over
+an 81-character grid, not retrieves. The grid engine never touches the database
+inside a loop; it materialises `Cell` rows once, after the string work is done
+(§ specification 5–6). That the performance rules stay silent on a project whose
+flows are *full* of nested loops is a good sign for the rules, not just for the
+project.
+
+`CONV028` staying silent also confirms the board pages are not double-loading:
+each is one data view over the `Game` with one gallery over its cells.
+
+### `CONV029` and the specification agree, from opposite directions
+
+All six findings are the same rule naming six modules:
+
+```
+Marketplace module Administration is installed but nothing in the app uses it:
+  none of its 21 documents is referenced from the app's modules, navigation, settings …
+```
+
+— and the same for `Atlas_Web_Content` (89 documents), `DataWidgets` (5),
+`FeedbackModule` (51), `NanoflowCommons` (50) and `WebActions` (9).
+
+Those are **exactly** the six the specification's "do not copy" section had
+reached by a different route the day before: reading what the four pages and
+fifty flows actually reference. One was derived from the app's own structure, the
+other computed from the reference graph, and they landed on the same six. That is
+the most useful kind of confirmation — two independent methods, one answer.
+
+The specification has been sharpened with what this pass measured precisely:
+**`Atlas_Core` plus one widget package is the whole requirement.** Of the 33
+widget packages the template ships, the four `Sudoku` pages place exactly one
+pluggable widget — `com.mendix.widget.web.gallery.Gallery` — and `Home` places
+none. Every other widget in the project (Combobox, Data Grid 2 and its filters,
+Charts, Maps, sliders, Badge) appears only on `Administration`'s pages.
+
+**One trap that `CONV029` cannot warn about, now recorded in the spec.** The
+finding says the `DataWidgets` *module* is unused, and it is right: that module
+holds only the `Filter_Operators` enumeration. But the **Gallery widget package
+is not part of the module** — it lives at
+`widgets/com.mendix.widget.web.Gallery.mpk`. Removing the module is safe;
+removing "DataWidgets and its widgets" in one sweep would take the Gallery with
+it and break all three board pages. The rule is accurate at the level it works
+at, and acting on it needs one more fact than it carries. Checked before
+believing the finding, because "the boards use a gallery and the gallery is a
+DataWidgets widget" looked at first like a false positive.
+
+### Not acted on
+
+The six are accurate and point at real cleanup — about 225 documents of unused
+Marketplace module — but removing Marketplace modules is a change to the app, not
+a verification of a build, and nobody asked for it. **The baseline was
+deliberately not re-recorded**, so they stay visible rather than being absorbed;
+the gate passes with them because they are `info`.
+
+### Not reached
+
+199 commits weighted toward `fix(check)` (21) and `fix` (36). The REST, OData and
+business-event checks have nothing to fire on here, and `CONV025` is off by
+default. Recorded as untested rather than as passing.
 
 ---
 

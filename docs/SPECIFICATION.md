@@ -55,9 +55,21 @@ units constrain the board enough that it stays forced-solvable on less.
 ## 2. Platform and dependencies
 
 - **Mendix 11.13.0**, MPR v2, responsive web (optimized client on).
-- Marketplace modules, all stock and unmodified: `Administration` 4.3.2,
-  `Atlas_Core` 4.1.3, `Atlas_Web_Content` 4.1.0, `DataWidgets` 3.5.0,
-  `FeedbackModule` 4.0.2, `NanoflowCommons` 6.0.0, `WebActions` 2.11.0.
+- **Required Marketplace dependencies: `Atlas_Core` 4.1.3 only** (every page uses
+  `Atlas_Core.Atlas_Default`), plus **one widget package**,
+  `widgets/com.mendix.widget.web.Gallery.mpk` (Gallery 3.4.0).
+- **Not required**, though present in this project and installed by the template:
+  `Administration` 4.3.2, `Atlas_Web_Content` 4.1.0, `DataWidgets` 3.5.0,
+  `FeedbackModule` 4.0.2, `NanoflowCommons` 6.0.0, `WebActions` 2.11.0. Nothing
+  in the `Sudoku` module, the navigation or the settings references any of them,
+  which `CONV029` confirms independently (§13).
+  **Watch the DataWidgets distinction when cleaning up:** the *module* holds only
+  the `Filter_Operators` enumeration and is genuinely unused, but the **Gallery
+  widget package is not part of it** — it sits in `widgets/`. Removing the module
+  is safe; removing its widget package would break all three board pages.
+- Of the 33 widget packages the template ships, the app proper needs **only
+  Gallery**. The rest (Combobox, Data Grid 2 and its filters, Charts, Maps,
+  sliders, Badge, …) appear only on `Administration`'s pages.
 - Database HSQLDB by default (`Default` configuration, port 8080); the
   verification loop runs on mxcli's own local runtime.
 - Java 21, BCrypt password hashing, default language `en_US`.
@@ -372,8 +384,10 @@ reshaped every existing game. Keeping it separate was additive — nothing about
 the other three boards moved.
 
 Widgets are deliberately plain: containers, data views, dynamic text, action
-buttons and galleries. No custom or pluggable widget is required beyond the
-gallery.
+buttons and galleries. **Gallery is the only pluggable widget the app uses** —
+`Home` uses none at all — and there are no custom widgets. Measured: the four
+`Sudoku` pages place `com.mendix.widget.web.gallery.Gallery` and nothing else
+pluggable.
 
 ---
 
@@ -510,8 +524,12 @@ reimplementation real time if rediscovered.
 **Do not copy:**
 
 - `MyFirstModule` (scaffolding residue).
-- The `FeedbackModule`, `WebActions` and `Atlas_Web_Content` dependencies unless
-  something actually uses them — they arrived with the template.
+- **Six Marketplace modules: `Administration`, `Atlas_Web_Content`,
+  `DataWidgets`, `FeedbackModule`, `NanoflowCommons`, `WebActions`.** All arrived
+  with the template and nothing in the app references any of them — `CONV029`
+  reports exactly these six. Keep `Atlas_Core` and the Gallery widget package;
+  see §2 for the DataWidgets-module-vs-widget-package trap.
+- 32 of the 33 shipped widget packages. Only Gallery is used.
 - `PuzzleNo`'s starting value of 2831. It is wherever the counter happened to
   reach.
 - `BarBucket` alongside `ProgressBucket` — two buckets for one progress bar is
