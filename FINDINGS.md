@@ -3100,7 +3100,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
 | 54A / 54B / 54C — the page round-trip | closed | closed | closed | closed |
 | 56 — written widget nodes build to CE0463 | not re-measured | not re-measured | not re-measured | not re-measured |
-| `layout flows` introduces MPR008 overlaps | open, 2 | open, 2 | open, 2 | **1** ([#684](https://github.com/ako/mxcli/issues/684)) — one resolved by #78 |
+| `layout flows` introduces MPR008 overlaps | open, 2 | open, 2 | **1** after #78 | [#684](https://github.com/ako/mxcli/issues/684) **closed**, but **1 remains** — `layout flows` refuses the flow (#83) |
 | 62 / 64 — `mdl 2` and `mdl 1` readiness | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | page round-trip pass 1, pages reported `Unchanged` | 16 of 20 | 16 of 20 | **17 of 20** | 17 of 20 |
 | page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | 20 of 20 | **5 of 5** — 15 pages belonged to the dropped modules |
@@ -3124,7 +3124,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 82 — `ARCH004` on `Sudoku` | 0 | 0 | 0 | **1 info**, surfaced once the noise modules went |
 | 81 — the `fix(describe)` cluster vs this project | — | — | — | **0 of 73 descriptions changed**, measured against the previous build |
 | 81 — `$x = call …` re-assigning a variable in scope | refused (`MDL063`) | refused | refused | **accepted**, desugared; the sugar is write-only |
-| 79 — `MDL108` misses a `drop` of a document still in use | — | **new**, [#2915](https://github.com/ako/mxcli/issues/2915) | open | open |
+| 79 — `MDL108` misses a `drop` of a document still in use | **new**, [#2915](https://github.com/ako/mxcli/issues/2915) | open | **FIXED** — all 5 forms caught | fixed |
 | 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 |
 | 76 — `MPR020`, domain model never laid out | — | — | **new rule**, 0 | 0 |
 | 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
@@ -7271,6 +7271,97 @@ restarted clean**; checked rather than assumed, because a failed build left
 behind would have looked like the removal broke the app.
 
 Baseline re-recorded at **451 findings from 79 rules**.
+
+---
+
+## 83. Two issues worth filing, and two that closed themselves
+
+Taking stock after the module removal, against `7a47230391`.
+
+### Verified fixed since they were filed
+
+- **[#2915](https://github.com/ako/mxcli/issues/2915)** — closed as completed,
+  and **genuinely fixed**. Re-measured all five forms: `drop microflow`,
+  `drop page`, `drop enumeration`, `drop nanoflow` and the `alter entity drop
+  attribute` control are now **all caught** by `check --references`. It was 1 of
+  5 when filed.
+- **[#1821](https://github.com/ako/mxcli/issues/1821)**, **[#1214](https://github.com/ako/mxcli/issues/1214)**,
+  **[#2506](https://github.com/ako/mxcli/issues/2506)** — all closed and
+  previously re-verified here.
+
+### Worth filing (1): `drop module` leaves the demo users dangling
+
+Finding #82, reproduced during the module removal. `drop module` unpicks the
+user-role → module-role mappings and the module's source trees, but not the
+**demo users' `Entity` property**. After dropping `Administration`:
+
+```
+mxcli:   Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
+mx check: The app contains: 0 errors.
+mxbuild:  [error] [CE1613] "The selected entity 'Administration.Account' no longer exists."
+                  at Demo user 'demo_administrator'
+          [error] [CE1613] … at Demo user 'demo_user'
+```
+
+Clean model, failing build. Nearest relatives are
+[#2015](https://github.com/ako/mxcli/issues/2015) (`drop user role` leaving
+`AdminUserRole` dangling — same family, different drop and target, closed) and
+#2915 (a document naming a dropped document). This one is **app security naming a
+dropped entity**, from the drop that otherwise cleans up most thoroughly.
+
+### Worth filing (2): a flow `layout flows` refuses forever, so an `MPR008` overlap can never be cleared
+
+[#684](https://github.com/ako/mxcli/issues/684) is closed as completed, and this
+project still reports **one** `MPR008`:
+
+```
+⚠ Activities '(merge)' (2815,1730) and '(unnamed)' (2740,1730) overlap in
+  microflow 'Sudoku.ACT_Refresh'.                                    [MPR008]
+```
+
+Re-running `mxcli layout flows --module Sudoku` does not clear it, and says why:
+
+```
+Sudoku.ACT_Refresh: skipped — its ExclusiveMerge has 0 outgoing flows after a
+  rebuild where it has 1, so it does not round-trip through MDL
+```
+
+So `layout flows` **refuses this flow permanently**, and the overlap it would fix
+is therefore unfixable by any mxcli tool. That is the residue #684's closure left
+behind, and the cause is one step upstream of layout: a merge node that would not
+survive a rebuild.
+
+**The distinction that makes this precise, and that cost a measurement to find.**
+The flow round-trips fine through the **splice** path and not through the
+**rebuild** path:
+
+| path | result |
+|---|---|
+| `describe` → `exec` (splice) | **`Unchanged microflow`** |
+| `describe` before vs after that replay | **identical** |
+| `mx check` after | **0 errors** |
+| rebuild, per `layout flows`' own analysis | **ExclusiveMerge loses its 1 outgoing flow** |
+
+So "does it round-trip?" has two answers depending on which writer you ask, and
+mxcli is the one telling you they differ. A minimal repro resisted a first
+attempt — a plain `if`/`else` inside a `while` lays out fine — so the report
+should point at the real flow in the public `ako/mxcli-sudoku`, which is more
+useful than a reduction that does not reproduce.
+
+**This also marks a weakness in this document's own gate.** `scripts/verify.sh`
+reports "microflows 50/50 round-trip", and that check is `describe` → `check`,
+which passes here. It does not exercise the rebuild path, which is where this
+flow fails. The 50/50 is true for what it measures and should not be read as
+"every flow survives any writer" — the same lesson as #67, where the page metric
+meant less than it looked like.
+
+### Not worth filing
+
+- **#81's write-only sugar** (`$x = call …` describing back as `$x2 = call …;
+  set $x = $x2;`). The model is correct and converges; it is an asymmetry to know
+  about, not a defect.
+- `ARCH004`, `MPR019`, `MPR011`, `CONV010`, `CONV009`, `SEC013` — accurate,
+  `info`-or-accepted, and deliberate here.
 
 ---
 
