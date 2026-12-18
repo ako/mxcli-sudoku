@@ -3094,7 +3094,7 @@ a regression would be visible rather than silently overwritten — which is exac
 what caught #51, then its fix trading one failure for another in #52, and then
 #57.
 
-| Finding | `main @ 8bf601162` | `main @ 04785b2ae` | `main @ 495b1c2` (v0.35.0) | **`main @ beebe0e03`** (v0.38.0) |
+| Finding | `main @ 04785b2ae` | `main @ 495b1c2` (v0.35.0) | `main @ beebe0e03` (v0.38.0) | **`main @ 7a4723039`** |
 |---|---|---|---|---|
 | 46–55, 57–61, 63 and the `-dirty` version string | fixed | fixed | fixed | fixed |
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
@@ -3119,20 +3119,22 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 75 — `verify`, a single regression gate | — | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 |
 | 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
 | 77 — `CONV012` tightened: condition reused as a caption | — | 0 | **22 info** → **0 (#78)** | 0 |
-| 80 — `CONV029` names six unused Marketplace modules | — | — | — | **new**, 6 info — confirms the spec's "do not copy" list |
-| 79 — `MDL108` misses a `drop` of a document still in use | — | — | **new**, [#2915](https://github.com/ako/mxcli/issues/2915) | open |
+| 80 — `CONV029` names six unused Marketplace modules | — | — | **new**, 6 info | 6 info, unchanged |
+| 81 — the `fix(describe)` cluster vs this project | — | — | — | **0 of 73 descriptions changed**, measured against the previous build |
+| 81 — `$x = call …` re-assigning a variable in scope | refused (`MDL063`) | refused | refused | **accepted**, desugared; the sugar is write-only |
+| 79 — `MDL108` misses a `drop` of a document still in use | — | **new**, [#2915](https://github.com/ako/mxcli/issues/2915) | open | open |
 | 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 |
 | 76 — `MPR020`, domain model never laid out | — | — | **new rule**, 0 | 0 |
 | 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
 | 75 — `MDL108`, dropping a member a document still uses | — | **new** | holds | holds |
 | 75 — `MPR019`, unindexed XPath constraint | — | **new**, 5 info | 5 info | 5 info |
-| lint total | **451** | 451 | **450** after #78 | **456** — +6 `CONV029` info, 0 errors |
+| lint total | 451 | **450** after #78 | **456** — +6 `CONV029` | 456, unchanged |
 | 71 — `check --references` misses the target of 9 of 11 statement forms | **FIXED — 11 of 11** | stays fixed | **closed** | stays fixed |
 
-`beebe0e03` carries 199 non-merge commits over `495b1c2`, across v0.36.0, v0.37.0
-and v0.38.0. The gate passes: every correctness row held and the only movement is
-six new `CONV029` info findings, which name exactly the unused dependencies the
-specification had independently flagged the day before. Full write-up in #80.
+`7a4723039` carries 62 non-merge commits over `beebe0e03`. The gate is
+**identical on every row**, and this pass went looking for why rather than
+stopping at "nothing changed": the previous build was rebuilt from source and
+every description this project has was diffed against it. Full write-up in #81.
 
 Both 2026-10-23 builds measure **identically** on every row. `a059cb3c7` carried a
 large cluster of describe-round-trip commits and `c289c6e25` adds one more
@@ -7028,6 +7030,119 @@ the gate passes with them because they are `info`.
 199 commits weighted toward `fix(check)` (21) and `fix` (36). The REST, OData and
 business-event checks have nothing to fire on here, and `CONV025` is off by
 default. Recorded as untested rather than as passing.
+
+---
+
+## 81. Five describe fixes, zero bytes changed — and a new MDL sugar that only works on the write path
+
+> **62 commits, gate identical on every row.** Rather than record another
+> "no movement", this pass rebuilt the previous build and diffed **all 73
+> descriptions** this project has: 20 pages, 50 microflows, 3 entities. Not one
+> byte moved. Separately, a new MDL form that the previous build refused now
+> works — and `describe` hands back something other than what you wrote.
+
+### Proving a non-result instead of asserting one
+
+The batch's most interesting cluster is five `fix(describe)` commits, and
+`describe` is what this document's headline metric is built on. The gate said
+pass 1 was still 17 of 20 and pass 2 still 20 of 20, which is consistent with
+"nothing changed" — and equally consistent with two changes cancelling out.
+
+The scratchpad was empty (fresh container), so there was no previous binary to
+compare against. Building `beebe0e03` from source took about two minutes, which
+is cheap next to guessing:
+
+| compared | differing |
+|---|---|
+| 20 pages | **0** |
+| 50 microflows | **0** |
+| 3 entities | **0** |
+
+**Zero of 73.** The five describe fixes changed nothing this project can see.
+
+### Why, which is the part worth keeping
+
+A construct audit explains the zero rather than leaving it a coincidence. Each
+`fix(describe)` and `fix(check)` in this batch targets something, and this
+project has almost none of it:
+
+| the fix targets | present here |
+|---|---|
+| `on error continue` inside an error handler | **0** |
+| `CASE` / enum split outcome sides | **0** |
+| a background image's setting and content widgets | **0** |
+| `TabIndex` on built-in widgets | **0** |
+| `returns Void` for a code action | **0** (no Java/JS actions in `Sudoku`) |
+| a list variable in a retrieve's XPath | **0** (no XPath retrieves) |
+| the classic layout table (`Forms$Table`) | **0** |
+| widget texts in the default language, **with tooltip params** | `contentparams` ×36, **tooltips 0** |
+
+So exactly one targeted construct exists here — `contentparams`, 36 uses — and
+the fix that touches it is about tooltip parameters and non-default languages.
+This project is single-language `en_US` with no tooltips, which is why that one
+lands as a no-op too. A zero with a reason behind it is worth more than a zero.
+
+### `$x = call …` now re-assigns a variable in scope
+
+`036c293a91 feat(microflows): a call re-assigns an existing variable in scope
+(#1257)`. Probed both builds with the same script — a `declare`, then two calls
+writing back into the same variable:
+
+```mdl
+declare $grid String = '';
+$grid = call microflow Sudoku.SUB_ShuffleSolution();
+$grid = call microflow Sudoku.ACT_SolveGrid(Grid = $grid, Diagonal = false, Regions = '');
+```
+
+**Previous build — refused**, and the refusal was right about the platform:
+
+```
+✗ '$grid' is created twice in this microflow — first by declare, then by call
+  microflow. A microflow's variable names are unique flow-wide (branches and loop
+  bodies do not open a scope), so mxbuild rejects this with CE0111 "Duplicate
+  variable name".                                                      [MDL063]
+```
+
+**New build — accepted**, and `mx check` reports 0 errors. It works by
+**desugaring**: each call keeps its own output variable and gains a `set`.
+
+```
+declare $grid String = '';
+$grid2 = call microflow Sudoku.SUB_ShuffleSolution();
+set $grid = $grid2;
+$grid3 = call microflow Sudoku.ACT_SolveGrid(Grid = $grid, …);
+set $grid = $grid3;
+```
+
+That is a faithful implementation of what Mendix allows, and the described form
+round-trips (`Unchanged microflow`).
+
+**But the sugar is write-only.** A script using it does not round-trip to
+*itself*: `describe` prints `$grid2 = call …; set $grid = $grid2;` where the
+source said `$grid = call …`. The model is correct and converges, so this is not
+a defect — but it is the asymmetry this document keeps meeting from new angles: a
+convenience on the write path that the read path does not mirror. Anyone keeping
+`mdlsource` as the source of truth and checking it against `describe` should know
+the two will differ by construction wherever this form is used. **This project
+does not use it**, and on that evidence should not adopt it without deciding
+which form `mdlsource` holds.
+
+Probed in a scratch copy throughout; the real project never saw `PROBE_Reassign`
+(confirmed: 0 in the model, clean `git status`).
+
+### Unchanged
+
+`CONV029`'s six unused-Marketplace-module findings still stand, still `info`,
+baseline still deliberately not re-recorded (#80). Pages 17/20 pass 1 and 20/20
+pass 2, microflows 50/50, `mx check` 0 errors, tests 44/44, `brain check` OK.
+
+### Not reached
+
+Of the six `fix(check)` commits, the OQL alias, excluded-code-action, workflow
+timer-boundary and duplicate-name fixes have nothing to fire on here. The two
+`fix(alter microflow)` commits concern placed fragments, which this project does
+not use. `feat(microflows): generate jump to options` is new capability, untested.
+Recorded as untested rather than as passing.
 
 ---
 
