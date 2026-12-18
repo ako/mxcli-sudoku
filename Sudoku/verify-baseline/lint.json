@@ -4,6 +4,8 @@
     "ARCH001",
     "ARCH002",
     "ARCH003",
+    "ARCH004",
+    "ARCH005",
     "CONV001",
     "CONV002",
     "CONV003",
@@ -26,6 +28,10 @@
     "CONV022",
     "CONV023",
     "CONV024",
+    "CONV026",
+    "CONV027",
+    "CONV028",
+    "CONV029",
     "CUSTOM001",
     "CUSTOM002",
     "DESIGN001",
@@ -53,6 +59,9 @@
     "MPR020",
     "MPR021",
     "MPR022",
+    "PERF002",
+    "PERF003",
+    "PERF004",
     "QUAL001",
     "QUAL002",
     "QUAL003",
@@ -74,6 +83,12 @@
   ],
   "config": "4547f00a92b4a203",
   "findings": [
+    {
+      "rule": "ARCH004",
+      "document": "Sudoku",
+      "documentType": "module",
+      "message": "Module Sudoku may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
+    },
     {
       "rule": "CONV001",
       "document": "Sudoku.Cell",
@@ -2793,7 +2808,7 @@
       "rule": "SEC013",
       "document": "ProjectSecurity",
       "documentType": "security",
-      "message": "Security level is Off, so the runtime ignores the project's 5 pages granted to roles, 51 microflows or nanoflows granted to roles, 2 demo users: every user can open every page and read every row, and no demo user is created"
+      "message": "Security level is Off, so the runtime ignores the project's 5 pages granted to roles, 51 microflows or nanoflows granted to roles: every user can open every page and read every row, and no demo user is created"
     }
   ]
 }

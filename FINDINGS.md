@@ -3103,7 +3103,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | `layout flows` introduces MPR008 overlaps | open, 2 | open, 2 | open, 2 | **1** ([#684](https://github.com/ako/mxcli/issues/684)) — one resolved by #78 |
 | 62 / 64 — `mdl 2` and `mdl 1` readiness | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | page round-trip pass 1, pages reported `Unchanged` | 16 of 20 | 16 of 20 | **17 of 20** | 17 of 20 |
-| page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | 20 of 20 | 20 of 20 |
+| page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | 20 of 20 | **5 of 5** — 15 pages belonged to the dropped modules |
 | 65 — `fieldset`'s false `NOT SHOWN` note | fixed | fixed | fixed | fixed |
 | 65 — `make sync-mods` needs `rsync` | fixed | fixed | fixed | fixed ([#1214](https://github.com/ako/mxcli/issues/1214)) |
 | 66 — PR 1497's BSON v1 → v2 migration | merged, no-op holds | merged, no-op holds | merged, no-op holds | merged, no-op holds |
@@ -3119,7 +3119,9 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 75 — `verify`, a single regression gate | — | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 |
 | 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
 | 77 — `CONV012` tightened: condition reused as a caption | — | 0 | **22 info** → **0 (#78)** | 0 |
-| 80 — `CONV029` names six unused Marketplace modules | — | — | **new**, 6 info | 6 info, unchanged |
+| 80 — `CONV029` names six unused Marketplace modules | — | **new**, 6 info | 6 info | **0 — modules removed (#82)** |
+| 82 — `drop module` leaves demo users pointing at the dropped entity | — | — | — | **new**, breaks the build after a clean `mx check` |
+| 82 — `ARCH004` on `Sudoku` | 0 | 0 | 0 | **1 info**, surfaced once the noise modules went |
 | 81 — the `fix(describe)` cluster vs this project | — | — | — | **0 of 73 descriptions changed**, measured against the previous build |
 | 81 — `$x = call …` re-assigning a variable in scope | refused (`MDL063`) | refused | refused | **accepted**, desugared; the sugar is write-only |
 | 79 — `MDL108` misses a `drop` of a document still in use | — | **new**, [#2915](https://github.com/ako/mxcli/issues/2915) | open | open |
@@ -3128,7 +3130,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
 | 75 — `MDL108`, dropping a member a document still uses | — | **new** | holds | holds |
 | 75 — `MPR019`, unindexed XPath constraint | — | **new**, 5 info | 5 info | 5 info |
-| lint total | 451 | **450** after #78 | **456** — +6 `CONV029` | 456, unchanged |
+| lint total | **450** after #78 | **456** — +6 `CONV029` | 456 | **451** after the removal |
 | 71 — `check --references` misses the target of 9 of 11 statement forms | **FIXED — 11 of 11** | stays fixed | **closed** | stays fixed |
 
 `7a4723039` carries 62 non-merge commits over `beebe0e03`. The gate is
@@ -7143,6 +7145,132 @@ timer-boundary and duplicate-name fixes have nothing to fire on here. The two
 `fix(alter microflow)` commits concern placed fragments, which this project does
 not use. `feat(microflows): generate jump to options` is new capability, untested.
 Recorded as untested rather than as passing.
+
+---
+
+## 82. Removing the six unused Marketplace modules: 225 documents gone, and `drop module` leaves the demo users behind
+
+> **`CONV029` 6 → 0.** Six modules, ~225 documents, 653 paths deleted, app still
+> serving. One real defect found on the way: `drop module` tidies the user-role
+> mappings but not the demo users, so the project passes `mx check` and then
+> refuses to build.
+
+Acting on #80. Dropped `Administration`, `Atlas_Web_Content`, `DataWidgets`,
+`FeedbackModule`, `NanoflowCommons` and `WebActions`, keeping `Atlas_Core` (every
+page's layout, the navigation's app icon) and the Gallery widget package.
+
+### What `drop module` does well
+
+```
+Removed Administration.Administrator from 1 user role(s)
+Removed Administration.User from 1 user role(s)
+Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
+Removed themesource/administration/ (module theme source; commit the deletion with the model)
+Removed javasource/administration/ (module Java source; commit the deletion with the model)
+```
+
+It unpicks the **user-role → module-role mappings** by itself, which was the
+dependency I had mapped beforehand and expected to have to repair by hand
+(`Administrator` ← `Administration.Administrator`; `User` ←
+`Administration.User`, `FeedbackModule.User`). It also removes each module's
+`themesource/`, `javasource/` and `javascriptsource/` trees and *says* to commit
+the deletions with the model. That is the right division of labour and it is
+stated rather than left to be discovered.
+
+**It does not touch `widgets/`** — 33 packages before and after. The Gallery
+survives, which is what §2 of the specification warned about: the DataWidgets
+*module* is unused, but the Gallery widget package is not part of it. Verified
+after the fact: definition resolvable, three instances, `galBoard` present.
+
+### The defect: demo users are left dangling
+
+After the drop, `mx check` on the model was clean — and the runtime build failed:
+
+```
+[error] [CE1613] "The selected entity 'Administration.Account' no longer exists."
+        at Demo user 'demo_administrator'
+[error] [CE1613] … at Demo user 'demo_user'
+```
+
+Both demo users carried an **Entity** property pointing at
+`Administration.Account`, the user entity that module supplies. `drop module`
+cleaned up the role *mappings* and left the demo users' *entity reference*
+pointing at nothing. So the sequence is: the drop reports success, `mxcli`'s own
+`mx check` reports 0 errors, and the app stops building — the inconsistency is
+only visible from mxbuild, one step later.
+
+That is the same family as [#2915](https://github.com/ako/mxcli/issues/2915) —
+something that references a dropped thing is left dangling and only mxbuild
+notices — but a different target: there it was a document naming a dropped
+document, here it is **app security naming a dropped entity**, and the drop that
+causes it is `drop module`, which otherwise cleans up thoroughly. **Not filed
+yet.**
+
+Fixed here by dropping both demo users and switching the feature off, which is
+the honest resolution rather than a workaround: security is `Off` (#73), so no
+demo user was ever created and both were dead weight — the exact "nobody chose
+this" residue #73 recorded and left alone. The cleanup has now collected it.
+
+Two deprecations surfaced writing that three-line script, each only after the
+previous was fixed: `alter project security …` → `alter app security …`
+(`MDL-DEPR554`), then `alter app security demo users off` → `alter app security
+( EnableDemoUsers: false )` (`MDL-DEPR133`). Both messages named the replacement
+exactly; it just takes two rounds to find the bottom.
+
+### Result
+
+| | before | after |
+|---|---|---|
+| modules | 10 | **4** — `Atlas_Core`, `Sudoku`, `System`, `MyFirstModule` |
+| pages in the model | 20 | **5** |
+| `CONV029` | 6 | **0** |
+| lint total | 456 | **451**, 0 errors |
+| `mx check` | 0 errors | 0 errors |
+| tests | 44 of 44 | 44 of 44 |
+| page round trip pass 2 | 20 of 20 | **5 of 5** |
+| microflow round trip | 50 of 50 | 50 of 50 |
+| widget packages | 33 | 33 |
+
+**The dropped modules contributed almost nothing to lint** — 456 → 451 is the six
+`CONV029` findings minus one new arrival, not ~225 documents' worth. Stock
+Marketplace code is clean against these rules; the 450 standing findings were
+always this project's own. Worth knowing before anyone expects a cleanup like
+this to move the lint number.
+
+The page round trip is now **5 of 5 on pass 2** rather than 20 of 20, because 15
+of those 20 pages belonged to the dropped modules. The metric did not improve —
+the denominator shrank. Recorded plainly so a later reader does not mistake it
+for progress.
+
+### `ARCH004` surfaced once the noise was gone
+
+The one new finding:
+
+> Module `Sudoku` may hold more than one context: at least a fifth of its
+> clustered documents fall in each of 2 clusters of the reference graph.
+
+It was silent before and fires now because the clustering is computed over the
+app's modules — with ~225 documents of unrelated Marketplace code gone, the
+`Sudoku` module's own two clusters became proportionally visible. And it is
+**right**: the grid engine (string arithmetic over an 81-character board) and the
+move/UI layer (per-`Cell` work driving the pages) really are two groupings — the
+specification's own build order separates them for exactly that reason.
+
+Left as-is at `info`. The two clusters are deliberate layering inside one game,
+not a modelling error; the rule offers `mxcli brain capture … --accepts
+"ARCH004:<reason>"` for recording that judgement, which is the right move if it
+ever becomes noise.
+
+### Process notes
+
+Rehearsed three times on scratch copies before touching the project — the first
+rehearsal is what caught the demo-user break, the second validated the fix, the
+third confirmed the whole sequence end to end. The app's build **#3 failed**
+mid-removal (Java actions compiling against half-deleted sources) and **#4
+restarted clean**; checked rather than assumed, because a failed build left
+behind would have looked like the removal broke the app.
+
+Baseline re-recorded at **451 findings from 79 rules**.
 
 ---
 

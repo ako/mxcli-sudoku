@@ -16,7 +16,8 @@ without it, this says that too — those are marked **MUST**.
 
 Measured against the model at `Sudoku/Sudoku.mpr`, Mendix 11.13.0:
 3 entities (37 + 19 + 3 attributes), 4 associations, 3 enumerations,
-50 microflows, 1 nanoflow, 4 pages, 44 microflow tests.
+50 microflows, 1 nanoflow, 4 pages, 44 microflow tests — and, since the unused
+Marketplace modules were removed (§2), four modules in all.
 
 ---
 
@@ -58,15 +59,23 @@ units constrain the board enough that it stays forced-solvable on less.
 - **Required Marketplace dependencies: `Atlas_Core` 4.1.3 only** (every page uses
   `Atlas_Core.Atlas_Default`), plus **one widget package**,
   `widgets/com.mendix.widget.web.Gallery.mpk` (Gallery 3.4.0).
-- **Not required**, though present in this project and installed by the template:
-  `Administration` 4.3.2, `Atlas_Web_Content` 4.1.0, `DataWidgets` 3.5.0,
-  `FeedbackModule` 4.0.2, `NanoflowCommons` 6.0.0, `WebActions` 2.11.0. Nothing
-  in the `Sudoku` module, the navigation or the settings references any of them,
-  which `CONV029` confirms independently (§13).
-  **Watch the DataWidgets distinction when cleaning up:** the *module* holds only
-  the `Filter_Operators` enumeration and is genuinely unused, but the **Gallery
-  widget package is not part of it** — it sits in `widgets/`. Removing the module
-  is safe; removing its widget package would break all three board pages.
+- **Do not install**: `Administration`, `Atlas_Web_Content`, `DataWidgets`,
+  `FeedbackModule`, `NanoflowCommons`, `WebActions`. The template installs all
+  six and nothing in the app references any of them; `CONV029` confirms it
+  independently. **They have been removed from this project** — about 225
+  documents — so the model this spec describes has four modules: `Atlas_Core`,
+  `Sudoku`, `System` and the `MyFirstModule` residue.
+  **Watch the DataWidgets distinction:** the *module* holds only the
+  `Filter_Operators` enumeration and is genuinely unused, but the **Gallery
+  widget package is not part of it** — it sits in `widgets/`, and dropping the
+  module leaves it untouched (verified: 33 packages before and after). Removing
+  the module is safe; removing its widget package would break all three boards.
+- **Removing `Administration` costs the demo users.** They pointed at
+  `Administration.Account`, the user entity that module supplies, and with it
+  gone mxbuild refuses the project (`CE1613`) even though `mx check` on the model
+  alone is clean. Since security is `Off` (§12) no demo user was ever created, so
+  this project drops both and sets `EnableDemoUsers: false`. A reimplementation
+  that wants demo users needs its own account entity.
 - Of the 33 widget packages the template ships, the app proper needs **only
   Gallery**. The rest (Combobox, Data Grid 2 and its filters, Charts, Maps,
   sliders, Badge, …) appear only on `Administration`'s pages.
@@ -524,11 +533,8 @@ reimplementation real time if rediscovered.
 **Do not copy:**
 
 - `MyFirstModule` (scaffolding residue).
-- **Six Marketplace modules: `Administration`, `Atlas_Web_Content`,
-  `DataWidgets`, `FeedbackModule`, `NanoflowCommons`, `WebActions`.** All arrived
-  with the template and nothing in the app references any of them — `CONV029`
-  reports exactly these six. Keep `Atlas_Core` and the Gallery widget package;
-  see §2 for the DataWidgets-module-vs-widget-package trap.
+- **Six Marketplace modules** — already removed here, see §2. Keep `Atlas_Core`
+  and the Gallery widget package, and expect the demo-user consequence.
 - 32 of the 33 shipped widget packages. Only Gallery is used.
 - `PuzzleNo`'s starting value of 2831. It is wherever the counter happened to
   reach.
