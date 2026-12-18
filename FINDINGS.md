@@ -3100,7 +3100,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
 | 54A / 54B / 54C — the page round-trip | closed | closed | closed | closed |
 | 56 — written widget nodes build to CE0463 | not re-measured | not re-measured | not re-measured | not re-measured |
-| `layout flows` introduces MPR008 overlaps | open, 2 | open, 2 | **1** after #78 | [#684](https://github.com/ako/mxcli/issues/684) **closed**, but **1 remains** — `layout flows` refuses the flow (#83) |
+| `layout flows` introduces MPR008 overlaps | open, 2 | **1** after #78 | [#684](https://github.com/ako/mxcli/issues/684) closed | **1 remains**, filed as [#3190](https://github.com/ako/mxcli/issues/3190) |
 | 62 / 64 — `mdl 2` and `mdl 1` readiness | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | page round-trip pass 1, pages reported `Unchanged` | 16 of 20 | 16 of 20 | **17 of 20** | 17 of 20 |
 | page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | 20 of 20 | **5 of 5** — 15 pages belonged to the dropped modules |
@@ -3120,7 +3120,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
 | 77 — `CONV012` tightened: condition reused as a caption | — | 0 | **22 info** → **0 (#78)** | 0 |
 | 80 — `CONV029` names six unused Marketplace modules | — | **new**, 6 info | 6 info | **0 — modules removed (#82)** |
-| 82 — `drop module` leaves demo users pointing at the dropped entity | — | — | — | **new**, breaks the build after a clean `mx check` |
+| 82 — `drop module` leaves demo users pointing at the dropped entity | — | — | — | **new**, filed as [#3186](https://github.com/ako/mxcli/issues/3186) |
 | 82 — `ARCH004` on `Sudoku` | 0 | 0 | 0 | **1 info**, surfaced once the noise modules went |
 | 81 — the `fix(describe)` cluster vs this project | — | — | — | **0 of 73 descriptions changed**, measured against the previous build |
 | 81 — `$x = call …` re-assigning a variable in scope | refused (`MDL063`) | refused | refused | **accepted**, desugared; the sugar is write-only |
@@ -7184,7 +7184,7 @@ after the fact: definition resolvable, three instances, `galBoard` present.
 
 ### The defect: demo users are left dangling
 
-After the drop, `mx check` on the model was clean — and the runtime build failed:
+After the drop:
 
 ```
 [error] [CE1613] "The selected entity 'Administration.Account' no longer exists."
@@ -7195,9 +7195,26 @@ After the drop, `mx check` on the model was clean — and the runtime build fail
 Both demo users carried an **Entity** property pointing at
 `Administration.Account`, the user entity that module supplies. `drop module`
 cleaned up the role *mappings* and left the demo users' *entity reference*
-pointing at nothing. So the sequence is: the drop reports success, `mxcli`'s own
-`mx check` reports 0 errors, and the app stops building — the inconsistency is
-only visible from mxbuild, one step later.
+pointing at nothing.
+
+**Correction to an earlier draft of this entry.** It said `mx check` was clean
+and only the runtime build failed. That was wrong, and the mistake was mine:
+`mx check` **is** mxbuild, and it reported `The app contains: 2 errors.`
+immediately. What actually failed silently was nothing — I had conflated the
+running app's build #3 failure (Java actions compiling against half-deleted
+sources, mid-removal) with `mx check`'s verdict. Caught while building the repro
+for the issue, which is the right time to catch it.
+
+So the accurate sequence is a **pre-flight gap**, the same shape as #2915:
+
+| step | says |
+|---|---|
+| `mxcli check … --references` | **`Check passed`** ← the gap |
+| `mxcli exec` | succeeds, reports the role-mapping and source-tree cleanup |
+| `mx check` | **`The app contains: 2 errors.`** ← catches it |
+
+`check --references` is the documented pre-flight, so a script that drops a
+module passes it and then fails the build.
 
 That is the same family as [#2915](https://github.com/ako/mxcli/issues/2915) —
 something that references a dropped thing is left dangling and only mxbuild
@@ -7289,27 +7306,34 @@ Taking stock after the module removal, against `7a47230391`.
   **[#2506](https://github.com/ako/mxcli/issues/2506)** — all closed and
   previously re-verified here.
 
-### Worth filing (1): `drop module` leaves the demo users dangling
+### Filed (1): `drop module` leaves the demo users dangling — [#3186](https://github.com/ako/mxcli/issues/3186)
 
 Finding #82, reproduced during the module removal. `drop module` unpicks the
 user-role → module-role mappings and the module's source trees, but not the
 **demo users' `Entity` property**. After dropping `Administration`:
 
 ```
-mxcli:   Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
-mx check: The app contains: 0 errors.
-mxbuild:  [error] [CE1613] "The selected entity 'Administration.Account' no longer exists."
-                  at Demo user 'demo_administrator'
-          [error] [CE1613] … at Demo user 'demo_user'
+$ mxcli check drop.mdl -p Sudoku.mpr --references
+Check passed                                        <- the gap
+
+$ mxcli exec drop.mdl -p Sudoku.mpr
+Removed Administration.Administrator from 1 user role(s)
+Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
+
+$ mx check Sudoku.mpr
+[error] [CE1613] "The selected entity 'Administration.Account' no longer exists."
+        at Demo user 'demo_administrator'
+The app contains: 2 errors.
 ```
 
-Clean model, failing build. Nearest relatives are
+A pre-flight gap, not a silently broken model — `mx check` catches it, and an
+earlier draft of #82 wrongly said it did not. Nearest relatives are
 [#2015](https://github.com/ako/mxcli/issues/2015) (`drop user role` leaving
 `AdminUserRole` dangling — same family, different drop and target, closed) and
 #2915 (a document naming a dropped document). This one is **app security naming a
 dropped entity**, from the drop that otherwise cleans up most thoroughly.
 
-### Worth filing (2): a flow `layout flows` refuses forever, so an `MPR008` overlap can never be cleared
+### Filed (2): a flow `layout flows` refuses forever — [#3190](https://github.com/ako/mxcli/issues/3190)
 
 [#684](https://github.com/ako/mxcli/issues/684) is closed as completed, and this
 project still reports **one** `MPR008`:
