@@ -7574,125 +7574,151 @@ instead of refusing the script.
 
 ---
 
-## 85. Upgrading the project from Mendix 11.13.0 to 11.18.0 — no command for it, but `fix property-sets` turns out to be the converter
+## 85. Upgrading to Mendix 11.18.0 — and walking straight into the false success the skill warns about
 
-Done on mxcli `d1864d9e19`. The project had been on **11.13.0** since it was
-created; it is now on **11.18.0**, gate clean, app running.
+Done on mxcli `d1864d9e19`. The project is now on **11.18.0**, converted by
+`mx convert`, gate clean, app running.
 
-### There is no upgrade command
+The route there is worth recording in full, because I got it wrong first in
+exactly the way mxcli's own skill predicts, and **every gate I had passed**.
 
-`mxcli` has 50-odd commands and none of them changes a project's Mendix
-version. Nothing in the source writes `_ProductVersion` at all:
+### The skill I did not read
 
-```console
-$ grep -rn 'SetProductVersion\|UPDATE _MetaData\|_ProductVersion *=' --include='*.go' .
-(nothing)
-```
+mxcli ships a skill pack called **`upgrade-mendix-version`**
+(`cmd/mxcli/skills/upgrade-mendix-version/SKILL.md`, 221 lines). I never looked:
+I searched `mxcli --help`, grepped the Go source for a writer of
+`_ProductVersion`, found none, and concluded there was no upgrade path. The
+command list and the source were both true and both beside the point — the
+knowledge was in a skill, and the build log prints `skill index: … 92 already
+current` on every run.
 
-The version lives in three columns of the `.mpr`'s `_MetaData` table, and the
-third is not guessable:
+Its opening table names what I then did:
 
-```
-_FormatVersion  _ProductVersion  _BuildVersion  _SchemaHash
-2               11.13.0          11.13.0        {SHA256}5Fk35jOyzj+cWnJe9ZkGWQjMEzsge3nIzS2zxH9jp6M=
-```
+| what you do | what you see | what is true |
+|---|---|---|
+| `mxbuild --loose-version-check` | `BUILD SUCCEEDED` | the project is still on the old version |
+| `UPDATE _MetaData SET _ProductVersion` | the project reports the new version, and mxcli agrees | every unit is read against the wrong schema |
 
-`_SchemaHash` differs per Mendix version, so it has to come from somewhere.
-`mxcli new` is that somewhere — a throwaway project at the target version is a
-reliable source of ground truth:
+I hit the first and correctly rejected it. Then I did the second.
 
-```console
-$ mxcli new Ref1118 --version 11.18.0 --output-dir ./ref1118
-$ sqlite3 ref1118/Ref1118.mpr 'SELECT * FROM _MetaData'
-2|11.18.0|11.18.0|{SHA256}xT4zEvsrdlz54D9cv5hswpZ0lsjQmAbv/7jGrsKsdtU=
-```
+### The wrong route, and why it looked right
 
-### What MxBuild says, and why the loose build is a trap
-
-MxBuild 11.18 refuses the 11.13 project outright:
-
-```console
-ERROR: … could not be opened: Project version '11.13.0' does not exactly match
-MxBuild version '11.18.0'. Use loose version check option for less strict
-version checking.
-```
-
-With `--loose-version-check` it builds, **and succeeds** — before any
-conversion. That is worth knowing precisely because it is reassuring and
-useless: it proves the 11.13 model is *readable* by 11.18, not that the project
-has been upgraded. The `.mpr` still says 11.13.0, and so does everything
-downstream.
-
-### `fix property-sets` is the conversion, under another name
-
-Once `_MetaData` is stamped to 11.18.0, the strict build passes. But the units
-are still carrying 11.13's property sets, and the command that fixes that was
-built for an unrelated purpose — making Mendix's merge/diff engine able to
-compare revisions (finding 75's neighbourhood). Run as a dry run against each
-version, it measures the gap exactly:
+Stamp `_MetaData` to the target version, then run `mxcli fix property-sets` to
+fill the units. It is not a stupid idea — `property-sets` really does normalise
+units against the project's Mendix version, and the measurements were real:
 
 | project version | units needing completion |
 |---|---|
-| 11.13.0 (as it was) | **0** of 126 |
-| 11.18.0 (after stamping) | **17** of 126, **526 keys added, 0 stripped** |
+| 11.13.0 (as it was) | 0 of 126 |
+| 11.18.0 (after stamping) | 17 of 126, **526 keys added** |
 
-So those 526 keys are precisely what 11.18 declares and 11.13 did not — the
-model conversion Studio Pro would do on first open. `mxcli fix property-sets`
-applies it, is idempotent (a second run completes nothing), and `fix hashes`
-confirms the index afterwards:
+That gap is genuine. And everything downstream went green: strict MxBuild 11.18
+build, `mx check` 0 findings, lint 451 with 0 new, pages 5/5 on pass 2,
+microflows 50/50, tests 44/44, `brain` OK, app booting on the 11.18 runtime and
+playing with no JavaScript errors. **Seven independent checks, all passing, on a
+project that had not been converted.**
 
-```console
-0 mismatch(es), 0 missing file(s), 0 orphan file(s).
-The ContentsHash index matches every unit file.
-```
+Worse, I destroyed the one signal that would have caught it. The skill's whole
+decision procedure is to compare `_SchemaHash` against a reference from the
+target version — same means "label", different means "a converter must run". I
+**wrote the reference value in by hand** as part of the stamp. After that, my
+hash matched the reference by construction. The check could only ever agree with
+me.
 
-The whole upgrade is therefore three steps, none of them named "upgrade":
+### What `mx convert` does that the stamp did not
 
-1. stamp `_ProductVersion`, `_BuildVersion`, `_SchemaHash` from a reference
-   project built by `mxcli new --version <target>`
-2. `mxcli fix property-sets -p <project>.mpr`
-3. `mxcli fix hashes -p <project>.mpr` to confirm
-
-### `verify` refuses to compare across Mendix versions
-
-The one place the toolchain *does* notice a version change is the gate, and it
-handles it exactly right — it declines rather than comparing apples to oranges:
+`mx convert` sits beside `mxbuild` in the toolset and takes the app **directory**:
 
 ```console
-  mxcheck  ERROR    the baseline was recorded with mx 11.13.0, this run used
-                    mx 11.18.0; re-record it with --update-baseline
-Result: could not run (exit 2)
+$ mx convert --in-place <app-dir>
+The mpr file version is '11.13.0'.
+Converting the mpr file.
+The project contains 0 errors, 10 warnings and 2 deprecations.
+mx convert finished.
 ```
 
-Exit 2 is "a stage could not run", not a failure verdict — the distinction
-finding 75 recorded, doing real work here. Re-recording gives **0 findings**:
-`mx check` on 11.18 is completely clean, as it was on 11.13.
+Run against the pre-upgrade commit, it lands on the same `_SchemaHash` my stamp
+had asserted — so the stamp's *value* was right. The difference is in the units,
+and `fix property-sets --dry-run` states it in one line each:
 
-### Result: nothing moved
-
-| check | 11.13.0 | **11.18.0** |
+| | units needing completion | **mixed property names** |
 |---|---|---|
-| lint | 451 (357 warnings, 94 info) | **451, 0 new, 0 fixed** — identical |
+| my stamped + `property-sets` project | 0 | **11** |
+| `mx convert`'s output | 0 | **0** |
+
+Those 11 are not cosmetic. `fix property-sets`' own help says what they cost:
+
+> Mendix's merge and diff engine compares two revisions of an element by its
+> property NAMES and throws when they differ. … every diff, merge and the
+> Version Control panel fail
+
+`property-sets` had reported them honestly both times — *"no value measured on
+Mendix 11.18.0 fills them"*, and it declines to invent a value it has not
+measured, which is the right call for a tool that is guessing. `mx convert` is
+not guessing: it is Mendix's own converter, it knows what 11.18 writes, and it
+filled all eleven. A byte comparison says the same thing more loudly — 98 of 126
+units differ between the two results.
+
+So the stamp route produced a project that **builds, checks, tests and runs**,
+and that would have failed the first time anyone tried to merge a branch of it.
+That is a far worse failure than a red gate, because nothing points at it.
+
+### The upgrade, as actually shipped
+
+```console
+$ mxcli setup mxbuild --version 11.18.0      # and mxruntime
+$ cp -a Sudoku /tmp/probe && mx convert --in-place /tmp/probe   # a copy first
+$ mprhash /tmp/probe/Sudoku.mpr              # equals the reference → converted
+$ mx convert --in-place Sudoku
+```
+
+Converting a copy and checking its hash *before* touching the real project is
+the step that makes this safe rather than lucky — and it only works if the
+reference comes from somewhere other than your own hand.
+
+| check | 11.13.0 | **11.18.0 (converted)** |
+|---|---|---|
+| lint | 451 (357 warnings, 94 info) | **451, 0 new, 0 fixed** |
 | `mx check` | 0 | **0** |
+| page round trip, pass 1 | 2/5 | **3/5** — one more page normalised |
 | page round trip, pass 2 | 5/5 | **5/5** |
 | microflow round trip | 50/50 | **50/50** |
 | MDL tests | 44/44 | **44/44** |
 | `brain check` | OK | **OK** |
+| mixed property names | 11 | **0** |
+| MPR v2 storage | intact | **intact** — `mprcontents/` present, `.mpr` 32 KB |
 
-The app boots on the 11.18.0 runtime, registers with the hub, and plays: 81
-cells rendered, a dealt board, the number pad showing remaining counts, and **no
-JavaScript errors** in the client. Five Mendix minor versions, and not one
-lint finding, round trip or test changed.
+The app boots on the 11.18.0 runtime, registers with the hub and plays: 81
+cells, a dealt board, no JavaScript errors.
 
-### The gap worth filing
+### Two deprecations, visible only with `-d`
 
-An upgrade is a thing every Mendix project does, and here it needed reading
-mxcli's Go source to learn that nothing writes the version, a throwaway project
-to source a schema hash, raw SQL against the `.mpr`, and knowing that a command
-documented for merge/diff is the model converter. Each step is sound; nothing
-names the sequence. `mxcli upgrade --version 11.18.0` could do all three and
-re-record the baseline, and `fix property-sets`' help could say that it is also
-what carries a project across Mendix versions.
+The skill says to run `mx check -d`, because deprecations are hidden without it.
+Ours:
+
+```
+[deprecation] [CW0700] The old string behavior is deprecated and will be removed
+              in Mendix 12. … at Runtime settings
+[deprecation] [CW2512] Java versions below 25 are deprecated for deployment.
+```
+
+`CW0700` is the one the skill calls out as a Mendix 12 blocker, cleared with
+`alter settings webui (EnableNewStringBehavior: true);`. It changes null
+handling, so it is a behaviour change rather than a tidy-up, and it is left
+open deliberately rather than folded into an upgrade commit.
+
+### What this is really a finding about
+
+Not about mxcli, which was right at every step: `property-sets` reported the 11
+names it could not fill instead of guessing, `verify` refused to compare an
+mxcheck baseline across Mendix versions (exit 2, "could not run"), and the skill
+had the whole procedure written down including the exact trap. The finding is
+that **a green gate is evidence about what the gate measures and nothing else**,
+and that when a tool ships knowledge in a form you did not think to look at, the
+absence of a command proves nothing. Finding 83's lesson — that my own bad test
+cases are the likeliest explanation for a surprising result — has a sibling
+here: my own bad *procedure* is the likeliest explanation for a suspiciously
+easy success.
 
 ---
 
