@@ -7574,6 +7574,128 @@ instead of refusing the script.
 
 ---
 
+## 85. Upgrading the project from Mendix 11.13.0 to 11.18.0 — no command for it, but `fix property-sets` turns out to be the converter
+
+Done on mxcli `d1864d9e19`. The project had been on **11.13.0** since it was
+created; it is now on **11.18.0**, gate clean, app running.
+
+### There is no upgrade command
+
+`mxcli` has 50-odd commands and none of them changes a project's Mendix
+version. Nothing in the source writes `_ProductVersion` at all:
+
+```console
+$ grep -rn 'SetProductVersion\|UPDATE _MetaData\|_ProductVersion *=' --include='*.go' .
+(nothing)
+```
+
+The version lives in three columns of the `.mpr`'s `_MetaData` table, and the
+third is not guessable:
+
+```
+_FormatVersion  _ProductVersion  _BuildVersion  _SchemaHash
+2               11.13.0          11.13.0        {SHA256}5Fk35jOyzj+cWnJe9ZkGWQjMEzsge3nIzS2zxH9jp6M=
+```
+
+`_SchemaHash` differs per Mendix version, so it has to come from somewhere.
+`mxcli new` is that somewhere — a throwaway project at the target version is a
+reliable source of ground truth:
+
+```console
+$ mxcli new Ref1118 --version 11.18.0 --output-dir ./ref1118
+$ sqlite3 ref1118/Ref1118.mpr 'SELECT * FROM _MetaData'
+2|11.18.0|11.18.0|{SHA256}xT4zEvsrdlz54D9cv5hswpZ0lsjQmAbv/7jGrsKsdtU=
+```
+
+### What MxBuild says, and why the loose build is a trap
+
+MxBuild 11.18 refuses the 11.13 project outright:
+
+```console
+ERROR: … could not be opened: Project version '11.13.0' does not exactly match
+MxBuild version '11.18.0'. Use loose version check option for less strict
+version checking.
+```
+
+With `--loose-version-check` it builds, **and succeeds** — before any
+conversion. That is worth knowing precisely because it is reassuring and
+useless: it proves the 11.13 model is *readable* by 11.18, not that the project
+has been upgraded. The `.mpr` still says 11.13.0, and so does everything
+downstream.
+
+### `fix property-sets` is the conversion, under another name
+
+Once `_MetaData` is stamped to 11.18.0, the strict build passes. But the units
+are still carrying 11.13's property sets, and the command that fixes that was
+built for an unrelated purpose — making Mendix's merge/diff engine able to
+compare revisions (finding 75's neighbourhood). Run as a dry run against each
+version, it measures the gap exactly:
+
+| project version | units needing completion |
+|---|---|
+| 11.13.0 (as it was) | **0** of 126 |
+| 11.18.0 (after stamping) | **17** of 126, **526 keys added, 0 stripped** |
+
+So those 526 keys are precisely what 11.18 declares and 11.13 did not — the
+model conversion Studio Pro would do on first open. `mxcli fix property-sets`
+applies it, is idempotent (a second run completes nothing), and `fix hashes`
+confirms the index afterwards:
+
+```console
+0 mismatch(es), 0 missing file(s), 0 orphan file(s).
+The ContentsHash index matches every unit file.
+```
+
+The whole upgrade is therefore three steps, none of them named "upgrade":
+
+1. stamp `_ProductVersion`, `_BuildVersion`, `_SchemaHash` from a reference
+   project built by `mxcli new --version <target>`
+2. `mxcli fix property-sets -p <project>.mpr`
+3. `mxcli fix hashes -p <project>.mpr` to confirm
+
+### `verify` refuses to compare across Mendix versions
+
+The one place the toolchain *does* notice a version change is the gate, and it
+handles it exactly right — it declines rather than comparing apples to oranges:
+
+```console
+  mxcheck  ERROR    the baseline was recorded with mx 11.13.0, this run used
+                    mx 11.18.0; re-record it with --update-baseline
+Result: could not run (exit 2)
+```
+
+Exit 2 is "a stage could not run", not a failure verdict — the distinction
+finding 75 recorded, doing real work here. Re-recording gives **0 findings**:
+`mx check` on 11.18 is completely clean, as it was on 11.13.
+
+### Result: nothing moved
+
+| check | 11.13.0 | **11.18.0** |
+|---|---|---|
+| lint | 451 (357 warnings, 94 info) | **451, 0 new, 0 fixed** — identical |
+| `mx check` | 0 | **0** |
+| page round trip, pass 2 | 5/5 | **5/5** |
+| microflow round trip | 50/50 | **50/50** |
+| MDL tests | 44/44 | **44/44** |
+| `brain check` | OK | **OK** |
+
+The app boots on the 11.18.0 runtime, registers with the hub, and plays: 81
+cells rendered, a dealt board, the number pad showing remaining counts, and **no
+JavaScript errors** in the client. Five Mendix minor versions, and not one
+lint finding, round trip or test changed.
+
+### The gap worth filing
+
+An upgrade is a thing every Mendix project does, and here it needed reading
+mxcli's Go source to learn that nothing writes the version, a throwaway project
+to source a schema hash, raw SQL against the `.mpr`, and knowing that a command
+documented for merge/diff is the model converter. Each step is sound; nothing
+names the sequence. `mxcli upgrade --version 11.18.0` could do all three and
+re-record the baseline, and `fix property-sets`' help could say that it is also
+what carries a project across Mendix versions.
+
+---
+
 ## Verification summary
 
 Build under test: `main` (`2a4494ac`) + PRs #26, #27, #28, #29 → `6f976d95`.

@@ -14,7 +14,7 @@ implementation made a choice that the next one need not repeat, this says so
 (§13). Where a detail is load-bearing and a reimplementation will silently break
 without it, this says that too — those are marked **MUST**.
 
-Measured against the model at `Sudoku/Sudoku.mpr`, Mendix 11.13.0:
+Measured against the model at `Sudoku/Sudoku.mpr`, Mendix 11.18.0:
 3 entities (37 + 19 + 3 attributes), 4 associations, 3 enumerations,
 50 microflows, 1 nanoflow, 4 pages, 44 microflow tests — and, since the unused
 Marketplace modules were removed (§2), four modules in all.
@@ -55,7 +55,7 @@ units constrain the board enough that it stays forced-solvable on less.
 
 ## 2. Platform and dependencies
 
-- **Mendix 11.13.0**, MPR v2, responsive web (optimized client on).
+- **Mendix 11.18.0**, MPR v2, responsive web (optimized client on).
 - **Required Marketplace dependencies: `Atlas_Core` 4.1.3 only** (every page uses
   `Atlas_Core.Atlas_Default`), plus **one widget package**,
   `widgets/com.mendix.widget.web.Gallery.mpk` (Gallery 3.4.0).

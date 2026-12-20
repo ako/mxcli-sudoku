@@ -1,6 +1,6 @@
 {
   "version": 1,
   "checker": "mx check",
-  "mxVersion": "11.13.0",
+  "mxVersion": "11.18.0",
   "findings": []
 }
