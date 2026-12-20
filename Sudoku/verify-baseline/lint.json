@@ -90,66 +90,6 @@
   "config": "4547f00a92b4a203",
   "findings": [
     {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image11 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image13 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image14 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image15 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image16 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image18 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image20 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image7 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image8 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
-      "rule": "A11Y001",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "page",
-      "message": "Image image9 on MyFirstModule.Home_Web has no alternative text (WCAG 1.1.1): it renders as an image with no name"
-    },
-    {
       "rule": "ARCH003",
       "document": "Sudoku.Cell",
       "documentType": "Entity",
@@ -397,12 +337,6 @@
     },
     {
       "rule": "CONV003",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "Page",
-      "message": "Page 'Home_Web' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
-    },
-    {
-      "rule": "CONV003",
       "document": "Sudoku.Game_Done",
       "documentType": "Page",
       "message": "Page 'Game_Done' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
@@ -447,7 +381,7 @@
       "rule": "CONV008",
       "document": "ProjectSecurity",
       "documentType": "security",
-      "message": "Module role 'MyFirstModule.User' is mapped to 2 user roles: Administrator, User. Each module role should map to exactly one user role."
+      "message": "Module role 'Sudoku.User' is mapped to 2 user roles: Administrator, User. Each module role should map to exactly one user role."
     },
     {
       "rule": "CONV009",
@@ -2051,12 +1985,6 @@
     },
     {
       "rule": "CUSTOM002",
-      "document": "MyFirstModule.MyFirstLogic",
-      "documentType": "Microflow",
-      "message": "Microflow 'MyFirstLogic' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
       "document": "Sudoku.NF_ToggleNotes",
       "documentType": "Nanoflow",
       "message": "Nanoflow 'NF_ToggleNotes' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
@@ -2329,24 +2257,6 @@
     },
     {
       "rule": "QUAL002",
-      "document": "MyFirstModule",
-      "documentType": "Module",
-      "message": "Module 'MyFirstModule' has no documentation."
-    },
-    {
-      "rule": "QUAL002",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "Page",
-      "message": "Page 'Home_Web' has no documentation."
-    },
-    {
-      "rule": "QUAL002",
-      "document": "MyFirstModule.Images",
-      "documentType": "ImageCollection",
-      "message": "Image collection 'Images' has no documentation."
-    },
-    {
-      "rule": "QUAL002",
       "document": "Sudoku",
       "documentType": "Module",
       "message": "Module 'Sudoku' has no documentation."
@@ -2422,12 +2332,6 @@
       "document": "Sudoku.SUB_ValidateGrid",
       "documentType": "Microflow",
       "message": "Microflow 'SUB_ValidateGrid' has 26 activities (max: 25). Consider splitting into smaller microflows."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "MyFirstModule.MyFirstLogic",
-      "documentType": "Microflow",
-      "message": "Microflow 'MyFirstLogic' is not called from anywhere."
     },
     {
       "rule": "QUAL004",
@@ -2520,7 +2424,7 @@
       "rule": "SEC013",
       "document": "ProjectSecurity",
       "documentType": "security",
-      "message": "Security level is Off, so the runtime ignores the project's 5 pages granted to roles, 51 microflows or nanoflows granted to roles: every user can open every page and read every row, and no demo user is created"
+      "message": "Security level is Off, so the runtime ignores the project's 4 pages granted to roles, 51 microflows or nanoflows granted to roles: every user can open every page and read every row, and no demo user is created"
     }
   ]
 }

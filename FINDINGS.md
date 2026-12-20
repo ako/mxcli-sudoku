@@ -7722,6 +7722,121 @@ easy success.
 
 ---
 
+## 86. Removing `MyFirstModule`: `drop module` drops valid user roles, and the gate passed on a build it had not run
+
+The 10 `A11Y001` warnings finding 85's lint refresh added were all on
+`MyFirstModule.Home_Web` — the default starter page `mxcli new` leaves behind,
+which the Marketplace cleanup of finding 82 did not touch. Removing the module
+clears them. It also found a defect that is the sharpest one this project has
+produced, because the broken model passes `mx check`.
+
+### The cascade
+
+`MyFirstModule` is genuinely unreferenced — `mxcli refs` reports nothing points
+at it, navigation's home page is `Sudoku.Home`, and `check --references` passes
+the drop script. Running it:
+
+```console
+$ mxcli exec drop.mdl -p Sudoku.mpr
+Dropped invalid user role: Administrator
+Dropped invalid user role: User
+Dropped module: MyFirstModule (1 microflows, 1 pages)
+```
+
+The project's two user roles are gone — and they were not invalid. Before the
+drop:
+
+```
+Administrator  ModuleRoles: (System.Administrator, MyFirstModule.User), ManageAllRoles
+User           ModuleRoles: (System.User, MyFirstModule.User)
+```
+
+Each keeps a `System` role after `MyFirstModule.User` is removed. `drop module`
+dropped them anyway, which took the **admin user role's target** with it:
+`describe app security` still reported `Admin User Role: Administrator` with
+`User Roles: 0`.
+
+**Unmapping first does not help.** Running
+`alter user role … drop module roles (MyFirstModule.User)` *before* the drop, so
+each role held only its `System` role, still produced both
+`Dropped invalid user role:` lines. So a project module role is what counts as
+valid, and `System` roles do not.
+
+### What the broken model does
+
+| check | verdict |
+|---|---|
+| `mxcli check --references` on the drop script | **passes** |
+| `mxcli lint` | **0 new** |
+| `mx check` / the `mxcheck` stage | **0 errors, 0 new** |
+| `mxbuild --target=deploy` | **BUILD SUCCEEDED** |
+| `mxcli run --local` / `test --local` (the `--serve` path) | **crashes** |
+
+The crash is unhandled, with no model diagnostic at all:
+
+```
+ERROR: System.NullReferenceException: Object reference not set to an instance of an object.
+   at Mendix.Modeler.Deployment.CoreMetadataWriter.WriteMetadataProperties(IProject project,
+      JsonWriter writer, Boolean isLocalDeployment) in …CoreMetadataWriter.cs:line 51
+   at Mendix.Modeler.Deployment.MetadataFileGenerator.GenerateMetadataFile(…)
+```
+
+That `isLocalDeployment` parameter is why `--target=deploy` survives and the
+local path does not: only the local branch writes the property that is null.
+
+**mxcli already knows this failure.** Its own `manage-security` skill documents
+it, one level up:
+
+> Its user role. `drop user role` **refuses** the administrator's role (a
+> dangling one passes mx check and crashes every build), so move it before
+> dropping the template role.
+
+So the guard exists on `drop user role`. `drop module`'s cascade reaches the
+same end state without passing through it.
+
+### The removal that works
+
+Give both user roles a module role from a module that is staying, and the
+cascade has nothing to call invalid. `Sudoku.User` already existed:
+
+```console
+Added module roles Sudoku.User to user role Administrator
+Added module roles Sudoku.User to user role User
+Removed MyFirstModule.User from 2 user role(s)
+Dropped module: MyFirstModule (1 microflows, 1 pages)
+```
+
+Both roles survive **with their original identities**, which matters: recreating
+them afterwards by name also builds under `--target=deploy`, and still crashed
+the local build. A role recreated by name is a different role.
+
+Result: gate clean, 16 lint findings resolved, `mx check` 0, app boots and plays.
+
+### The gate lied once, and it is worth knowing why
+
+Between the broken drop and the fix, one `scripts/verify.sh` run reported
+`tests 44/44` and `== verify: clean` on a model whose build was broken. The test
+stage had reused a warm `deployment/`; the build it reported on was the previous
+one. Deleting `deployment/` and re-running turned the same model red.
+
+This is the finding-85 shape again, one layer down. There, seven checks passed
+on an unconverted project; here, a green test line attested to a build that was
+never run. **A check that can reuse a previous result is not measuring the
+current state unless it is made to.** The property-sets stage added in finding 85
+is immune — it reads the model — but the test and round-trip stages are not, and
+a cold `deployment/` is the only thing that makes them honest.
+
+### Worth filing
+
+`drop module` should refuse, or repair, rather than cascade — the same shape as
+[#3186](https://github.com/ako/mxcli/issues/3186), where `drop module` left demo
+users pointing at a dropped entity and the fix was to repoint them. Here it
+should keep a user role that still holds any module role, and in any case never
+drop the role app security names as the administrator's, which `drop user role`
+already refuses to do.
+
+---
+
 ## Verification summary
 
 Build under test: `main` (`2a4494ac`) + PRs #26, #27, #28, #29 → `6f976d95`.
