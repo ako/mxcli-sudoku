@@ -3079,59 +3079,61 @@ That workaround is retired.
 
 ## 50. Status of the open items — a running tally
 
-> **Update, `main` at `4c0e494e8` + PR 1497** (272 commits on): **PR 1497's BSON
-> v1 → v2 driver migration writes a byte-identical model** — the
-> highest-blast-radius change tested here, and a clean no-op. **#56 narrowed to
-> four widget types.** Everything else re-ran unchanged. Three items open: #56,
-> the 2 `layout flows` overlaps, and `sync-mods`' missing `rsync` fallback
-> ([#1214](https://github.com/ako/mxcli/issues/1214)).
+> **Update, `main` at `d1864d9e19`** (2026-12-20): **#3186 is fixed** — `drop
+> module` now repoints a dangling demo user at `System.User` rather than leaving
+> it naming the dropped account entity, so the two `CE1613` errors are gone. One
+> item open: [#3190](https://github.com/ako/mxcli/issues/3190), the `MPR008`
+> overlap in `ACT_Refresh` that `layout flows` refuses to touch. Everything else
+> re-ran unchanged, and the build's one new validator — a published-OData
+> pre-flight — refused all five documented cases and passed all three controls.
 
 So a reader does not have to diff five findings to learn what is still true.
 Every row is re-run against each build, not inferred.
 
-Last retested on **`main` at `a059cb3c7` and `c289c6e25`** (2026-10-23). Previous columns kept so
+Last retested on **`main` at `d1864d9e19`** (2026-12-20). Previous columns kept so
 a regression would be visible rather than silently overwritten — which is exactly
 what caught #51, then its fix trading one failure for another in #52, and then
 #57.
 
-| Finding | `main @ 04785b2ae` | `main @ 495b1c2` (v0.35.0) | `main @ beebe0e03` (v0.38.0) | **`main @ 7a4723039`** |
+| Finding | `main @ 495b1c2` (v0.35.0) | `main @ beebe0e03` (v0.38.0) | `main @ 7a4723039` | **`main @ d1864d9e19`** |
 |---|---|---|---|---|
 | 46–55, 57–61, 63 and the `-dirty` version string | fixed | fixed | fixed | fixed |
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
 | 54A / 54B / 54C — the page round-trip | closed | closed | closed | closed |
 | 56 — written widget nodes build to CE0463 | not re-measured | not re-measured | not re-measured | not re-measured |
-| `layout flows` introduces MPR008 overlaps | open, 2 | **1** after #78 | [#684](https://github.com/ako/mxcli/issues/684) closed | **1 remains**, filed as [#3190](https://github.com/ako/mxcli/issues/3190) |
+| `layout flows` introduces MPR008 overlaps | **1** after #78 | [#684](https://github.com/ako/mxcli/issues/684) closed | **1 remains**, filed as [#3190](https://github.com/ako/mxcli/issues/3190) | **still 1** — [#3190](https://github.com/ako/mxcli/issues/3190) open, skip unchanged |
 | 62 / 64 — `mdl 2` and `mdl 1` readiness | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| page round-trip pass 1, pages reported `Unchanged` | 16 of 20 | 16 of 20 | **17 of 20** | 17 of 20 |
-| page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | 20 of 20 | **5 of 5** — 15 pages belonged to the dropped modules |
+| page round-trip pass 1, pages reported `Unchanged` | 16 of 20 | **17 of 20** | 17 of 20 | **2 of 5** — cosmetic (#67) |
+| page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | **5 of 5** — 15 pages belonged to the dropped modules | **5 of 5** |
 | 65 — `fieldset`'s false `NOT SHOWN` note | fixed | fixed | fixed | fixed |
-| 65 — `make sync-mods` needs `rsync` | fixed | fixed | fixed | fixed ([#1214](https://github.com/ako/mxcli/issues/1214)) |
+| 65 — `make sync-mods` needs `rsync` | fixed | fixed | fixed ([#1214](https://github.com/ako/mxcli/issues/1214)) | fixed |
 | 66 — PR 1497's BSON v1 → v2 migration | merged, no-op holds | merged, no-op holds | merged, no-op holds | merged, no-op holds |
-| 10 — `alter entity … add attribute` not re-runnable | **exec rolls back** | same | same | same — and `MDL108` now catches a drop still in use (#75) |
-| 69 — `MDL-WIDGET08` refuses a stored `pagingPosition: 'below'` | fixed, stays fixed | fixed | fixed | fixed |
-| 68 — PR 1798's source catalog build | merged | merged | **436 opens / 436 units** | holds |
-| a single `describe` — `.mxunit` files opened | 31 | **1** (#1804) | **0** | 0 |
-| 70 — PR 1802's incremental source rebuild | **new**, verified across 8 edits | merged + unit layer | **0.82 s** | holds |
-| 72 — v0.29.0's two-layer incremental catalog | — | **new** | holds | holds |
-| 72 — `E015`, a new always-true-comparison warning | — | **new**, correct both ways | holds | holds |
-| 73 — `CONV021`, change/create then commit as two activities | — | — | **new**, 20 true positives | **0 — fixed in #74** |
-| 73 — `SEC013`, security level Off ignores every grant | — | — | **new** | accepted, not a defect — security is deliberately off |
-| 75 — `verify`, a single regression gate | — | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 |
-| 77 — `MPR021`, association line crossing an entity | — | — | — | **new**, 1 true positive — **fixed** by hand |
-| 77 — `CONV012` tightened: condition reused as a caption | — | 0 | **22 info** → **0 (#78)** | 0 |
-| 80 — `CONV029` names six unused Marketplace modules | — | **new**, 6 info | 6 info | **0 — modules removed (#82)** |
-| 82 — `drop module` leaves demo users pointing at the dropped entity | — | — | — | **new**, filed as [#3186](https://github.com/ako/mxcli/issues/3186) |
-| 82 — `ARCH004` on `Sudoku` | 0 | 0 | 0 | **1 info**, surfaced once the noise modules went |
-| 81 — the `fix(describe)` cluster vs this project | — | — | — | **0 of 73 descriptions changed**, measured against the previous build |
-| 81 — `$x = call …` re-assigning a variable in scope | refused (`MDL063`) | refused | refused | **accepted**, desugared; the sugar is write-only |
-| 79 — `MDL108` misses a `drop` of a document still in use | **new**, [#2915](https://github.com/ako/mxcli/issues/2915) | open | **FIXED** — all 5 forms caught | fixed |
-| 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 |
-| 76 — `MPR020`, domain model never laid out | — | — | **new rule**, 0 | 0 |
-| 75 — `verify` drops the lint stage's resolved count | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** | fixed | fixed |
-| 75 — `MDL108`, dropping a member a document still uses | — | **new** | holds | holds |
-| 75 — `MPR019`, unindexed XPath constraint | — | **new**, 5 info | 5 info | 5 info |
-| lint total | **450** after #78 | **456** — +6 `CONV029` | 456 | **451** after the removal |
-| 71 — `check --references` misses the target of 9 of 11 statement forms | **FIXED — 11 of 11** | stays fixed | **closed** | stays fixed |
+| 10 — `alter entity … add attribute` not re-runnable | same | same | same — and `MDL108` now catches a drop still in use (#75) | same |
+| 69 — `MDL-WIDGET08` refuses a stored `pagingPosition: 'below'` | fixed | fixed | fixed | fixed |
+| 68 — PR 1798's source catalog build | merged | **436 opens / 436 units** | holds | holds |
+| a single `describe` — `.mxunit` files opened | **1** (#1804) | **0** | 0 | 0 |
+| 70 — PR 1802's incremental source rebuild | merged + unit layer | **0.82 s** | holds | holds |
+| 72 — v0.29.0's two-layer incremental catalog | **new** | holds | holds | holds |
+| 72 — `E015`, a new always-true-comparison warning | **new**, correct both ways | holds | holds | holds |
+| 73 — `CONV021`, change/create then commit as two activities | — | **new**, 20 true positives | **0 — fixed in #74** | 0 |
+| 73 — `SEC013`, security level Off ignores every grant | — | **new** | accepted, not a defect — security is deliberately off | accepted, not a defect — security is deliberately off |
+| 75 — `verify`, a single regression gate | **new command**, adopted as `scripts/verify.sh` | first real pass — clean | **first real catch** — failed on `MPR021`, exit 18 | holds — exit 0 |
+| 77 — `MPR021`, association line crossing an entity | — | — | **new**, 1 true positive — **fixed** by hand | 0 |
+| 77 — `CONV012` tightened: condition reused as a caption | 0 | **22 info** → **0 (#78)** | 0 | 0 |
+| 80 — `CONV029` names six unused Marketplace modules | **new**, 6 info | 6 info | **0 — modules removed (#82)** | 0 |
+| 82 — `drop module` leaves demo users pointing at the dropped entity | — | — | **new**, filed as [#3186](https://github.com/ako/mxcli/issues/3186) | **FIXED** — demo users repointed at `System.User` (#84) |
+| 82 — `ARCH004` on `Sudoku` | 0 | 0 | **1 info**, surfaced once the noise modules went | 1 info |
+| 81 — the `fix(describe)` cluster vs this project | — | — | **0 of 73 descriptions changed**, measured against the previous build | not re-measured |
+| 81 — `$x = call …` re-assigning a variable in scope | refused | refused | **accepted**, desugared; the sugar is write-only | accepted, desugared; the sugar is write-only |
+| 79 — `MDL108` misses a `drop` of a document still in use | open | **FIXED** — all 5 forms caught | fixed | fixed |
+| 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | — | — | **new**, 0 findings; `CONV022`'s 0 vouches for #74 | 0 findings |
+| 76 — `MPR020`, domain model never laid out | — | **new rule**, 0 | 0 | 0 |
+| 75 — `verify` drops the lint stage's resolved count | **FIXED** | fixed | fixed | fixed |
+| 75 — `MDL108`, dropping a member a document still uses | **new** | holds | holds | holds |
+| 75 — `MPR019`, unindexed XPath constraint | **new**, 5 info | 5 info | 5 info | 5 info |
+| lint total | **456** — +6 `CONV029` | 456 | **451** after the removal | **451**, unchanged |
+| 71 — `check --references` misses the target of 9 of 11 statement forms | stays fixed | **closed** | stays fixed | stays fixed |
+| 84 — published OData pre-flight: non-persistent read/write, double publish, duplicate set name, unknown member | — | — | — | **new**, 5 of 5 refused with the documented code, 3 of 3 controls pass; MxBuild agrees |
 
 `7a4723039` carries 62 non-merge commits over `beebe0e03`. The gate is
 **identical on every row**, and this pass went looking for why rather than
@@ -7386,6 +7388,189 @@ meant less than it looked like.
   about, not a defect.
 - `ARCH004`, `MPR019`, `MPR011`, `CONV010`, `CONV009`, `SEC013` — accurate,
   `info`-or-accepted, and deliberate here.
+
+---
+
+## 84. `main @ d1864d9e19`: #3186 fixed better than asked, and a new OData pre-flight check that MxBuild agrees with
+
+Two builds since finding 83's pass: `b415d6935d` (gated green while PR #23 was
+being raised, not written up) and `main` at **`d1864d9e19`** (2026-12-20), the
+build under test here.
+
+### The delta is three Go files
+
+`git show` on the build clone's `HEAD` printed 12,499 files and 1.8M insertions,
+and `git merge-base --is-ancestor` said the previous build was *not* an ancestor.
+Both readings are artefacts of the `--depth 1` clone: with no parent recorded,
+the commit reads as a root and `git show` diffs it against the empty tree. The
+honest delta is `git diff <old> <new>`, which works on any two present objects
+whatever the history depth:
+
+```console
+$ git diff --stat b415d6935d d1864d9e19 -- '*.go' 'mdl/'
+ mdl/executor/check_gap_sweep7_odata_test.go |  60 ++++++++++++++++
+ mdl/executor/validate.go                    |   6 ++
+ mdl/executor/validate_odata_publish_gaps.go | 103 ++++++++++++++++++++++++++++
+ 3 files changed, 169 insertions(+)
+```
+
+Six paths in all — the three above plus `CHANGELOG.md`, one `mdl-examples/`
+file and one `.claude/` file. One new pre-flight validator for published OData
+services, and nothing else.
+
+*(Same trap as the `main`-history-rewrite claim in finding 38 and the stale
+`nightly` tag in finding 68: in a shallow clone, every question about
+**ancestry** is unanswerable until `fetch --unshallow`, while every question
+about **content** is exact. Reach for `diff`, not `log`, `show` or
+`merge-base`.)*
+
+### The gate: clean
+
+| stage | result |
+|---|---|
+| `check` | skipped (no scripts given) |
+| `lint` | **0 new**, 451 pre-existing (357 warnings, 94 info) |
+| `mxcheck` | **0 new, 0 pre-existing** |
+| page round trip | pass 1 2/5 unchanged, 3 rewritten · **pass 2 5/5 unchanged, 0 refused** |
+| microflow round trip | **50/50** |
+| tests | **44/44** |
+| `brain check` | OK |
+
+Exit 0. Identical to `b415d6935d` on every row, which is what a one-validator
+delta should look like.
+
+### #3186 is fixed — and repoints rather than drops
+
+[#3186](https://github.com/ako/mxcli/issues/3186) (finding 82's defect: `drop
+module` unpicks the user-role mappings but leaves every demo user naming the
+dropped module's account entity, one `CE1613` each) closed as completed. Re-run
+from the exact repro state in the issue — `git archive 48b1f14`, so the project
+still has `Administration` and its two demo users:
+
+```console
+$ mxcli exec drop.mdl -p Sudoku.mpr
+Removed Administration.Administrator from 1 user role(s)
+Removed Administration.User from 1 user role(s)
+Repointed demo user 'demo_administrator' from Administration.Account to System.User
+Repointed demo user 'demo_user' from Administration.Account to System.User
+Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
+```
+
+`mxcli verify` on the result: **`mxcheck PASSED — 0 new, 0 pre-existing`**. The
+two `CE1613` errors are gone.
+
+This is better than either option the issue asked for. I proposed dropping the
+demo users or refusing the script; the fix **repoints them at `System.User`**,
+the account entity that is always present, in the same output style as the role
+lines directly above it. Both demo users survive and keep their roles:
+
+```console
+$ mxcli -p Sudoku.mpr -c "SHOW DEMO USERS"
+| demo_administrator | Administrator |
+| demo_user          | User          |
+
+(2 demo users)
+```
+
+Worth noting for its own sake: my issue's "Expected" section listed two
+remedies and ranked them, and the fix took neither. A repair that keeps the
+user's data working beats both a deletion and a refusal — the demo users were
+never the thing that was wrong.
+
+`check --references` still passes the script, which is now the correct
+behaviour: there is nothing left to warn about.
+
+### The new OData check, measured against a real MPR
+
+The validator's own comment says each case was measured on **MxBuild 11.16.1**,
+one project per case. This project is on **11.13.0**, and its unit test
+(`wfgCheck`) builds a synthetic in-memory script, so neither establishes that
+the check fires correctly against a real `.mpr` on this Mendix version. The
+Sudoku app publishes no OData at all, so I added a non-persistent entity, a list
+microflow and two keyed entities to a scratch copy and ran the documented matrix
+through `check --references`:
+
+| case | verdict | code |
+|---|---|---|
+| non-persistent entity, `ReadMode: source` | **refused** | `CE6603` |
+| non-persistent entity, `InsertMode: source` | **refused** | `CE6589` |
+| one entity published twice | **refused** | `CE0304` |
+| two entities sharing one exposed set name | **refused** | `CE7036` |
+| an exposed member the entity does not have | **refused** | `CE1613` |
+| keyed persistent entity, inherited + own attribute | passed | — |
+| non-persistent entity, `ReadMode: microflow` | passed | — |
+| an association exposed from one end, both entities published | passed | — |
+
+Five of five refused with exactly the documented code, three of three controls
+clean. No false positives.
+
+Two things the matrix established that the unit test cannot:
+
+**`exec` refuses too, and writes nothing.** The gap is closed at both gates, not
+just at `check`:
+
+```console
+$ mxcli exec bad-nonpersist.mdl -p Sudoku.mpr
+Refusing to execute: 1 unresolved reference(s) above. Nothing was written.
+  Fix them, or re-run with --no-check to apply the script anyway.
+```
+
+**MxBuild 11.13.0 agrees.** Forced through with `--no-check`, the mxcheck stage
+reports the same code the pre-flight predicted, so this closes a real gap on
+this version and not only on the 11.16.1 it was measured against:
+
+```console
+mxcheck  FAILED   1 new, 0 pre-existing
+    [error] CE6603 Sudoku.Published OData service 'Api' / Published entity 'Draft':
+            Action 'Read from database' is not supported, because the entity is non-persistable.
+Result: FAILED (exit 20)
+```
+
+Exit 20 = 16 + 4, the documented `mxcheck` bit from finding 75. Pre-flight and
+build in agreement, in both directions.
+
+### A pre-existing check caught my own bad test
+
+My first attempt at the persistent control published `Sudoku.Cell` with `Row` as
+the key, and it was refused — by a rule that is not part of this change:
+
+```
+✗ publish entity Sudoku.Cell in odata service Sudoku.Api: KEY Row has no unique
+  validation rule, which Mendix requires of a single key attribute on a persistent
+  entity (CE6624 …)                                              [MDL-ODATA09]
+  → Declare the attribute unique — `Row: String(200) unique` in the entity, or
+    `alter entity Sudoku.Cell modify attribute Row unique` for a stored one.
+    Not null or an index does not count.
+```
+
+Correct, and the remedy line names both the create-time and the alter-time
+spelling. The same run caught a second mistake of mine, a `CE1613` for an
+attribute I had guessed rather than looked up (`Move.MoveIndex`; the real one is
+`Seq`). Two invalid test cases rejected before they could be mistaken for tool
+defects — the failure mode finding 79 describes, caught this time by the tool
+rather than by me.
+
+### #3190 is unchanged
+
+[#3190](https://github.com/ako/mxcli/issues/3190) (`layout flows` skips
+`ACT_Refresh`, so its one `MPR008` overlap can never be cleared) still
+reproduces word for word, as expected — nothing in this delta touches flow
+geometry:
+
+```console
+Sudoku.ACT_Refresh: skipped — its ExclusiveMerge has 0 outgoing flows after a rebuild
+  where it has 1, so it does not round-trip through MDL
+0 flows laid out, 50 already laid out, 1 skipped.
+```
+
+`MPR008` still at 1 afterwards. The only open issue filed from this project.
+
+### Verdict
+
+A better mxcli than the previous build, by a narrow and well-chosen margin:
+nothing broke, the one change is a pre-flight check that refuses six build
+errors `check` used to let through, and the fix for #3186 repairs the model
+instead of refusing the script.
 
 ---
 
