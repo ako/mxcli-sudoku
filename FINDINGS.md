@@ -7704,8 +7704,17 @@ Ours:
 
 `CW0700` is the one the skill calls out as a Mendix 12 blocker, cleared with
 `alter settings webui (EnableNewStringBehavior: true);`. It changes null
-handling, so it is a behaviour change rather than a tidy-up, and it is left
+handling, so it is a behaviour change rather than a tidy-up, and it was left
 open deliberately rather than folded into an upgrade commit.
+
+**Cleared since, in its own commit.** Every `''` comparison in this app is on a
+local string variable declared or assigned `''` — never on a nullable attribute
+— so the semantics it changes are not ones this model depends on. Applied, the
+44 microflow tests still pass, the gate is clean, and the solved-game screenshot
+renders its string-typed labels (`DateLabel`, `Message`, `ElapsedLabel`) exactly
+as before rather than blank, which is the failure mode worth checking for. One
+deprecation remains, `CW2512` (Java below 25), which is the environment's rather
+than the model's.
 
 ### What this is really a finding about
 
