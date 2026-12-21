@@ -16,6 +16,7 @@
 #     losslessly expressible in MDL. See FINDINGS.md #67.
 #   - the microflow describe -> check round trip.
 #   - the 44 microflow unit tests.
+#   - the 8 native Mendix testflows, run through the runtime's /dev/tests_run.
 #   - `mxcli brain check`.
 #   - complete, unmixed property sets for the project's Mendix version. This
 #     is the one gate that catches a version bump applied without a converter;
@@ -114,6 +115,18 @@ if out="$(mxcli test "$TESTS" -p "$MPR" --local --require-assertions 2>&1)"; the
   echo "   tests          $(printf '%s' "$out" | grep -E '^Total' | head -1)"
 else
   echo "   tests          FAILED"; printf '%s\n' "$out" | grep -E '^Total|FAIL' | head -5
+  fail=1
+fi
+
+# The native Mendix testflows (Sudoku/mdlsource/10-testflows.mdl), run through
+# the runtime's own /dev/tests_run rather than mxcli's assertion runner. They
+# restate the engine invariants in the form Studio Pro understands; the 44
+# .test.mdl assertions above remain the primary gate. This boots a second
+# runtime, so it costs about 50s of the run.
+if out="$(mxcli test --testflows -p "$MPR" 2>&1)"; then
+  echo "   testflows      $(printf '%s' "$out" | grep -E '^Total' | head -1)"
+else
+  echo "   testflows      FAILED"; printf '%s\n' "$out" | grep -E '^ +FAIL|^Total' -A1 | head -10
   fail=1
 fi
 
