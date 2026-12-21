@@ -87,7 +87,7 @@
     "SEC012",
     "SEC013"
   ],
-  "config": "4547f00a92b4a203",
+  "config": "38fc2b285261aa45",
   "findings": [
     {
       "rule": "ARCH003",
@@ -1984,138 +1984,6 @@
       "message": "Page 'Sudoku.Home' is reachable from navigation (the home page of the 'Responsive' profile, the 'Play Sudoku' menu item in the 'Responsive' profile) but has no URL, so it cannot be linked to or bookmarked."
     },
     {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.NF_ToggleNotes",
-      "documentType": "Nanoflow",
-      "message": "Nanoflow 'NF_ToggleNotes' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_DealClassicValid",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_DealClassicValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_DealDiagonalValid",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_DealDiagonalValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_GenClassicValid",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_GenClassicValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_GenDiagonalValid",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_GenDiagonalValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_GenJigsawValid",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_GenJigsawValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_GenMixValid",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_GenMixValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_RepairSolvesBack",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_RepairSolvesBack' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TF_ShuffleSolutionComplete",
-      "documentType": "Testflow",
-      "message": "Testflow 'TF_ShuffleSolutionComplete' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_DealValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_DealValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_Describe",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_Describe' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_FixedGame",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_FixedGame' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenClassicValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenClassicValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenDiagonalValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenDiagonalValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenJigsawValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenJigsawValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenMixValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenMixValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_Hint",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_Hint' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_NoteMark",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_NoteMark' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_Play",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_Play' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_PlayThen",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_PlayThen' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_RefreshCounters",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_RefreshCounters' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_RepairSolvesBack",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_RepairSolvesBack' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
       "rule": "DESIGN001",
       "document": "Sudoku.Cell",
       "documentType": "Entity",
@@ -2125,7 +1993,7 @@
       "rule": "DESIGN001",
       "document": "Sudoku.Game",
       "documentType": "Entity",
-      "message": "Entity 'Game' has 36 attributes (max: 10). Consider splitting into smaller entities."
+      "message": "Entity 'Game' has 37 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "MPR008",

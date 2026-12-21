@@ -1343,6 +1343,11 @@ begin
     "HintCount" = 0,
     "DealtAt" = [%CurrentDateTime%],
     "DateLabel" = formatDateTime([%CurrentDateTime%], 'EEE dd MMM yyyy'),
+    -- '' for every variant but Jigsaw, which is exactly what SUB_ValidateGrid
+    -- reads as "the nine 3x3 boxes". Keeping the map makes the stored board
+    -- self-describing: without it, Variant says a board is a Jigsaw but not
+    -- which regions it was dealt under.
+    "RegionMap" = $regions,
     "Message" = 'Pick a square, then tap a number.') commit without events;
 
   $Cells = create list of Sudoku."Cell";

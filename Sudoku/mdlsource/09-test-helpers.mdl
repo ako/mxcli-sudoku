@@ -604,10 +604,15 @@ begin
               + substring($grid, $idx + 1, 80 - $idx);
   end loop;
 
+  -- The board's own region map, not ''. A Jigsaw dealt under nine irregular
+  -- regions and then validated under the 3x3 boxes fails on its first region
+  -- ('unit 1') -- a correct verdict about the wrong rule set, which is why
+  -- this helper used to be callable for Classic and Diagonal only. Game
+  -- stores '' for both of those, so they are unaffected.
   $v = call microflow Sudoku.SUB_ValidateGrid(
     Grid = $grid,
     Diagonal = $Variant = Sudoku."Variant".Diagonal,
-    Regions = '');
+    Regions = $Game/"RegionMap");
   set $verdict = $v;
   return $verdict;
 end;

@@ -68,15 +68,15 @@ end;
  * turns a generated grid into 81 Cell rows, and an off-by-one in the
  * row/column arithmetic there would leave every generator test passing.
  *
- * Classic and Diagonal only, which is the same pair sudoku.test.mdl passes.
- * That is a constraint of the helper, not an oversight here: TST_DealValid
- * calls SUB_ValidateGrid with `Regions = ''`, and an empty Regions means the
- * nine classic 3x3 boxes. A Jigsaw board validated under box rules fails on
- * its first irregular region ('unit 1'), which is a correct verdict about
- * the wrong rule set. Adding a jigsaw case needs the helper to pass the
- * dealt game's own regions; until then nothing end-to-end validates a dealt
- * jigsaw board, and a region index written to the wrong Cell would go
- * unnoticed. TST_GenJigsawValid covers the generator, not the deal.
+ * Jigsaw is here because it is the variant whose regions are irregular, so
+ * it is the one where a region index written to the wrong Cell would go
+ * unnoticed -- TST_GenJigsawValid covers the generator, not the deal.
+ *
+ * It took a model change to become testable. TST_DealValid validated every
+ * board under the 3x3 boxes, so a Jigsaw failed on its first irregular
+ * region ('unit 1'): a correct verdict about the wrong rule set. The deal
+ * computed the region map and dropped it, so nothing could recover which
+ * regions a stored board had. Game.RegionMap now keeps it.
  */
 create or modify testflow "Sudoku"."TF_DealClassicValid"
 folder 'Test'
@@ -90,6 +90,13 @@ folder 'Test'
 begin
   $Verdict = call microflow "Sudoku"."TST_DealValid" (Variant = "Sudoku"."Variant"."Diagonal");
   assert $Verdict = 'OK' (FailureMessage: 'dealt diagonal board is invalid: {1}' with ({1} = $Verdict));
+end;
+
+create or modify testflow "Sudoku"."TF_DealJigsawValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_DealValid" (Variant = "Sudoku"."Variant"."Jigsaw");
+  assert $Verdict = 'OK' (FailureMessage: 'dealt jigsaw board is invalid: {1}' with ({1} = $Verdict));
 end;
 
 /**

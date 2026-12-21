@@ -8002,6 +8002,119 @@ decision for its own commit, not this one.
 
 ---
 
+## 88. The jigsaw deal had no test because the model forgot its own regions — and a lint rule that had stopped speaking
+
+Three cleanups that came out of adding the testflows in finding 87, on
+`main @ 200e3cf11c`.
+
+### A test that could not be written, and why that was the finding
+
+Writing `TF_DealJigsawValid` produced a failure — `dealt jigsaw board is
+invalid: unit 1` — and the failure was mine, not the app's. `TST_DealValid`
+called `SUB_ValidateGrid` with `Regions = ''`, which means *the nine classic
+3x3 boxes*, so a Jigsaw board was judged under the wrong rule set and failed on
+its first irregular region. That is why `sudoku.test.mdl` had only ever passed
+`Classic` and `Diagonal` to it.
+
+The interesting part is **why the helper hardcoded `''`**: it had nothing else
+to pass. `ACT_DealGame` generates the nine irregular regions, uses them to
+repair the puzzle to solvability, writes their *edges* into each `Cell`'s
+`CellClass` so the page can draw the borders — and then drops the map. Nothing
+stored which regions a board was dealt under.
+
+So the gap was not a missing test. It was that **a stored Jigsaw game could be
+drawn but not re-checked**: `Variant` says a board is a Jigsaw, and nothing
+said which nine regions it is. No test could have been written against the
+model as it stood, and a region index written to the wrong `Cell` would have
+gone unnoticed by every check this project has.
+
+Three ways out were available, and the choice is worth recording:
+
+| option | why not / why |
+|---|---|
+| Derive the map from `CellClass` | It stores region *edges* (`sd-br`, `sd-bb`), not region ids. Recovering the map means a flood fill in MDL — a second implementation of the region logic, and its own source of wrong answers |
+| Validate rows and columns only for Jigsaw | `SUB_ValidateGrid` always checks boxes when `Regions` is `''`; skipping them needs a third mode, and the result would assert less than the other variants do |
+| **Persist the map** | One `string(81)` on `Game`, assigned from the value the deal already computes |
+
+`Game.RegionMap` it is: `''` for every variant but Jigsaw, which is exactly
+what `SUB_ValidateGrid` already reads as "the 3x3 boxes", so Classic and
+Diagonal are unaffected and the helper's call site needed one word changed.
+
+**It is honest to say this is state the runtime does not need.** Play-time
+conflict detection compares a square's `Value` with its own `SolutionValue`,
+never with its peers, so nothing at play time consults regions. What it buys is
+that the board is self-describing after the deal — which is what made the test
+possible, and what would make any later audit of a stored game possible.
+
+Covered on both surfaces now: `TF_DealJigsawValid` and a 45th `.test.mdl`
+assertion. Both pass, and the proof they are not passing vacuously is that the
+same assertion **failed** before `RegionMap` existed.
+
+### `CUSTOM002` had stopped saying anything
+
+The project's prefix rule shipped with a line-of-business app's prefixes
+(`ACT_`, `SUB_`, `DS_`, `VAL_`, `SCH_`, `IVK_`, `OCH_`) and reported **23
+findings**, every one of them deliberate naming: 13 `TST_` test helpers, 9
+`TF_` testflows, 1 `NF_` nanoflow. A rule whose every finding is accepted is a
+rule nobody reads.
+
+The fix is the one the rule's own header asks for — set the option in
+`.claude/lint-config.yaml` rather than editing the rule file, because *"an
+edited copy of this file is kept, and no longer receives mxcli's updates to the
+rule"*. Editing it would have frozen it exactly the way the stale rules below
+were frozen.
+
+23 findings to 0, and the rule still fires: a microflow named
+`BadlyNamedFlow` is reported, now listing all ten prefixes. That negative
+control is the whole point — a config change that takes a count to zero has
+silenced a rule unless you can show it still speaks.
+
+### `verify` declined a third time
+
+Re-running the gate after the config change:
+
+```console
+  lint     ERROR    the lint configuration differs from the one the baseline was
+                    recorded under. Re-record with --update-baseline if the change
+                    is intended
+Result: could not run (exit 2)
+```
+
+That is the third distinct thing `verify` has refused to compare across rather
+than comparing anyway: a Mendix version change (finding 85), new `mx check`
+errors without `--accept-errors` (finding 75), and now a lint configuration
+change. Exit 2, "could not run", not a failure verdict. Each time it has been
+right, and each time it cost one command to resolve.
+
+### The bundled rules were a day stale
+
+The eight testflows drew 8 `QUAL004` "unreferenced" findings, which the current
+rule does not report for a testflow — the test runner starts it, as the 11.18
+catalog release note says. The project's bundled copy was **one day old** and
+did not know that. `mxcli init --sync-skills` refreshed three rules
+(`orphaned_elements.star`, `mccabe_complexity.star`, `example_microflow.star`)
+and the findings vanished.
+
+Nothing had said the rules were behind. This is the second instance in two
+days of the problem [#3212](https://github.com/ako/mxcli/issues/3212) describes,
+and the more pointed one: the first was a project that had never synced, this
+was a project synced the previous day, where a new feature's own lint exemption
+was already missing. Added to the issue.
+
+### Numbers
+
+| | before | after |
+|---|---|---|
+| `.test.mdl` assertions | 44 | **45** |
+| testflows | 8 | **9** |
+| lint baseline | 388 | **366** |
+| `CUSTOM002` | 23 | **0**, rule still fires |
+| validates a dealt Jigsaw board | nothing | two surfaces |
+
+Gate clean, app boots and plays.
+
+---
+
 ## Verification summary
 
 Build under test: `main` (`2a4494ac`) + PRs #26, #27, #28, #29 → `6f976d95`.
