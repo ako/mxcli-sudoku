@@ -15,14 +15,14 @@ description: "Make a Mendix app look designed rather than default-Atlas: layout,
 | 60-77 | Contents |
 | 78-97 | The thesis: be Atlas-first |
 | 98-156 | The 4-layer architecture |
-| 157-222 | The workflow: discover → inspect → use |
-| 223-240 | Brand re-tune (Layer 1) — where most of the win is |
-| 241-326 | Layer 1 in practice — start from the shipped theme |
-| 327-367 | Dark mode — Mendix 11 makes this cheap |
-| 368-410 | Verify at runtime — this is mandatory |
-| 411-474 | Gotchas catalog |
-| 475-492 | Validation Checklist |
-| 493-500 | Related skills |
+| 157-271 | The workflow: discover → inspect → use |
+| 272-289 | Brand re-tune (Layer 1) — where most of the win is |
+| 290-375 | Layer 1 in practice — start from the shipped theme |
+| 376-416 | Dark mode — Mendix 11 makes this cheap |
+| 417-459 | Verify at runtime — this is mandatory |
+| 460-523 | Gotchas catalog |
+| 524-541 | Validation Checklist |
+| 542-549 | Related skills |
 
 <!-- /skill-index -->
 # Atlas Design — Make a Mendix App Look Designed, Not Bland
@@ -212,6 +212,55 @@ bind it, e.g. `alter page Sales.CustomerOverview { set (ContentParams: ({1} = Na
 > `CATALOG.building_blocks`) **and** instantiation (`USE BUILDING BLOCK`) both work
 > today. `use building block` v1 is **deep-copy + optional `as <prefix>`**; configure
 > the copy afterwards with `alter page` (an inline override block is a proposed v1.1).
+> Your own blocks for the toolbox are written with `create [or modify] building block
+> Module.Name (DisplayName: '…', Category: '…') { <widgets as in create snippet> };`
+> and removed with `drop building block`; `describe building block` prints that form.
+> Page templates (the "Create page" dialog's starting points) work the same way:
+> `list page templates`, `describe page template`, and `create [or modify] page
+> template Module.Name (Layout: …, TemplateType: Edit, DisplayName: '…', Category: '…')
+> { <page body> };` — `mxcli syntax pagetemplate.create`.
+
+### Turn a widget on a page into your own block
+
+Two statements: print the widget, then wrap what was printed in `create building block`.
+
+```bash
+mxcli -p app.mpr -c "describe fragment from page Sales.Home widget cardGrid1"
+```
+```mdl
+mdl 1;
+create building block Sales.FeatureCard (DisplayName: 'Feature card', Platform: Web, Category: 'Cards') {
+  -- paste the printed widget here, without the `mdl 1;` line describe prints above it
+};
+```
+
+The page keeps its widget; the block is a copy. Whether the copy is accepted depends on
+where the widget's data comes from (measured on a Studio Pro-authored 11.13 app with
+`mx check`):
+
+| The widget… | Result |
+|---|---|
+| has no data binding (a card of text, images, buttons, layout grids) | works unchanged |
+| brings its own data (a data grid or gallery on `database from …`) | works unchanged |
+| is a data view on a **page parameter** (`DataSource: $Order`) | refused: `parameter not found: $Order` — a block has no parameters |
+| is an input **inside** a data view (`Attribute: $dataView1.Name`) | refused: the enclosing data view is not part of the copy; describe the data view instead |
+
+For a data view on a page parameter, pick one:
+
+- **Give it a source of its own**: `DataSource: microflow M.DS_Order` (or a nanoflow).
+  Everything inside it stays bound; it places with no new errors.
+- **Make it a template, as Atlas's `Form_*` blocks are**: drop the data source *and*
+  every binding under it (`Attribute:`, a combo box's `Association:` and its options,
+  attribute-based `Visible:`). A data source alone cannot go: the bindings under it are
+  refused with nothing to resolve against. Placed, it reports CE0488 until bound.
+- **Make it a snippet instead** — reuse with data is what snippets are for:
+  `create snippet M.OrderForm (Params: ($Order: M.Order)) { … }`. A data view in a snippet
+  counts as nested, so its `footer` is CE0478 "A nested data view cannot have a footer":
+  move the buttons out.
+
+Anything `describe` cannot print exactly is lost in the copy (a link button's ARIA
+role is the known case). `mxcli check` does not catch the two refusals yet; `exec`
+refuses them before writing anything.
 
 **When to *mirror* instead.** *Mirroring* — reproducing a block's tree by hand with
 `create page`/`alter page` + the same classes and design properties (see below) — is
