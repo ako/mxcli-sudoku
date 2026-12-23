@@ -52,7 +52,7 @@ except Exception:
     pass
 PY
 )"
-MENDIX_VERSION="${MENDIX_VERSION:-11.13.0}"
+MENDIX_VERSION="${MENDIX_VERSION:-11.18.0}"
 MXCLI_HOME="${HOME}/.mxcli"
 
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }

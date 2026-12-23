@@ -1,0 +1,39 @@
+# Lint configuration for this project.
+#
+# Options under a rule ID reach that rule through get_option/get_list_option.
+# Set them here rather than editing the rule file in .claude/lint-rules/: an
+# edited copy of a shipped rule stops receiving mxcli's updates to it, which
+# is how this project ended up running a stale QUAL004 that reported every
+# testflow as unreferenced (FINDINGS.md #88).
+
+rules:
+  # CUSTOM002 — microflow naming prefixes.
+  #
+  # The rule ships with the prefixes of a line-of-business app (ACT_, SUB_,
+  # DS_, VAL_, SCH_, IVK_, OCH_). This project uses three more, and without
+  # them the rule reported 23 findings that were all deliberate naming,
+  # which is a rule that has stopped saying anything.
+  #
+  #   TST_  test helper microflows (Sudoku/mdlsource/09-test-helpers.mdl) —
+  #         they perform real work through the real microflows and hand back
+  #         something an assertion can read
+  #   TF_   native Mendix testflows (10-testflows.mdl), the prefix mxcli's
+  #         own `create testflow` documentation uses
+  #   NF_   nanoflows, which run client-side and are named apart from the
+  #         microflows they sit beside
+  #
+  # The list replaces the rule's built-in one, so the shipped prefixes are
+  # repeated here rather than added to.
+  CUSTOM002:
+    options:
+      valid_prefixes:
+        - ACT_
+        - SUB_
+        - DS_
+        - VAL_
+        - SCH_
+        - IVK_
+        - OCH_
+        - TST_
+        - TF_
+        - NF_

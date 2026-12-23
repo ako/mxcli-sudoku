@@ -40,7 +40,7 @@ verify it, commit the setup, then STOP and report.
    need it to know whether a later rebuild is required.
 
 4. Pre-cache the Mendix build engine and runtime for the version you will target
-   (11.13.0 unless told otherwise) so the first build isn't a cold download.
+   (11.18.0 unless told otherwise) so the first build isn't a cold download.
 
 5. Verify, and fail loudly if anything is missing: mxcli runs, antlr4 shim +
    jar present, mx validator present, mxbuild engine present, Mendix runtime

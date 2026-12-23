@@ -16,7 +16,11 @@
 #     losslessly expressible in MDL. See FINDINGS.md #67.
 #   - the microflow describe -> check round trip.
 #   - the 44 microflow unit tests.
+#   - the 8 native Mendix testflows, run through the runtime's /dev/tests_run.
 #   - `mxcli brain check`.
+#   - complete, unmixed property sets for the project's Mendix version. This
+#     is the one gate that catches a version bump applied without a converter;
+#     everything else above stayed green through one. See FINDINGS.md #85.
 #
 # Usage:
 #   scripts/verify.sh                   # gate the project as it stands
@@ -114,10 +118,45 @@ else
   fail=1
 fi
 
+# The native Mendix testflows (Sudoku/mdlsource/10-testflows.mdl), run through
+# the runtime's own /dev/tests_run rather than mxcli's assertion runner. They
+# restate the engine invariants in the form Studio Pro understands; the 44
+# .test.mdl assertions above remain the primary gate. This boots a second
+# runtime, so it costs about 50s of the run.
+if out="$(mxcli test --testflows -p "$MPR" 2>&1)"; then
+  echo "   testflows      $(printf '%s' "$out" | grep -E '^Total' | head -1)"
+else
+  echo "   testflows      FAILED"; printf '%s\n' "$out" | grep -E '^ +FAIL|^Total' -A1 | head -10
+  fail=1
+fi
+
 if mxcli brain check -p "$MPR" >/dev/null 2>&1; then
   echo "   brain          OK"
 else
   echo "   brain          FAILED"; fail=1
+fi
+
+# Property sets must be complete and unmixed for the project's Mendix version.
+#
+# This is the check that would have caught the bad 11.18 upgrade (FINDINGS.md
+# #85). Stamping _MetaData and running `fix property-sets` passed every other
+# gate here -- build, mx check, lint, round trips, tests, the running app --
+# and still left 11 mixed property names, where `mx convert` leaves 0. Mendix's
+# merge and diff engine compares two revisions of an element by property NAME
+# and throws when they differ, so a mixed name is a merge that will fail later,
+# invisibly, with nothing else pointing at it.
+#
+# Both numbers must be 0. "Needs completion" means a unit written by an older
+# mxcli never caught up; "mixed" means elements of one type disagree, which is
+# what an unconverted version bump leaves behind.
+ps="$(mxcli fix property-sets -p "$MPR" --dry-run 2>/dev/null)"
+mixed="$(printf '%s\n' "$ps" | grep -cE '^[[:space:]]*MIXED' || true)"
+incomplete="$(printf '%s\n' "$ps" | grep -cE '^[[:space:]]*NEEDS' || true)"
+echo "   property sets  ${incomplete} unit(s) incomplete, ${mixed} mixed property name(s)"
+if [ "$mixed" -ne 0 ] || [ "$incomplete" -ne 0 ]; then
+  echo "   FAIL: run 'mxcli fix property-sets'; if that cannot fill them, the project"
+  echo "         was version-bumped without a converter -- see FINDINGS.md #85"
+  fail=1
 fi
 
 [ "$fail" -eq 0 ] && echo "== verify: clean" || echo "== verify: FAILED"

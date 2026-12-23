@@ -3079,57 +3079,71 @@ That workaround is retired.
 
 ## 50. Status of the open items — a running tally
 
-> **Update, `main` at `4c0e494e8` + PR 1497** (272 commits on): **PR 1497's BSON
-> v1 → v2 driver migration writes a byte-identical model** — the
-> highest-blast-radius change tested here, and a clean no-op. **#56 narrowed to
-> four widget types.** Everything else re-ran unchanged. Three items open: #56,
-> the 2 `layout flows` overlaps, and `sync-mods`' missing `rsync` fallback
-> ([#1214](https://github.com/ako/mxcli/issues/1214)).
+> **Update, `main` at `59d32965e1` + PRs 3270 and 3271** (2026-12-22): both do
+> what they claim. 3270's four flow-structure rules refuse **11 of 11** reported
+> cases and accept all five controls; 3271 fixes a loader that stopped at the
+> Document Viewer's definition and silently hid **23 other widgets** — 20
+> definitions against 43 on the same project, with a valid `fieldset` page going
+> from refused to accepted. Both conflict with `main` on documentation only. One
+> item open: [#3190](https://github.com/ako/mxcli/issues/3190).
 
 So a reader does not have to diff five findings to learn what is still true.
 Every row is re-run against each build, not inferred.
 
-Last retested on **`main` at `a059cb3c7` and `c289c6e25`** (2026-10-23). Previous columns kept so
+Last retested on **`main` at `59d32965e1`** plus PRs 3270 and 3271 (2026-12-22). Previous columns kept so
 a regression would be visible rather than silently overwritten — which is exactly
 what caught #51, then its fix trading one failure for another in #52, and then
 #57.
 
-| Finding | `main @ 5897690cd` (v0.29.0) | nightly `3eadb56d6` | `main @ 8bf601162` | **`main @ 04785b2ae`** |
+| Finding | `main @ 7a4723039` | `main @ d1864d9e19` | `main @ 1eb4a5936c` | **`main @ 59d32965e1` + PR 3270/3271** |
 |---|---|---|---|---|
 | 46–55, 57–61, 63 and the `-dirty` version string | fixed | fixed | fixed | fixed |
 | 52 — a test run briefly downs a running `run --local` | not re-measured | not re-measured | not re-measured | not re-measured |
 | 54A / 54B / 54C — the page round-trip | closed | closed | closed | closed |
 | 56 — written widget nodes build to CE0463 | not re-measured | not re-measured | not re-measured | not re-measured |
-| `layout flows` introduces MPR008 overlaps | open, 2 | open, 2 | open, 2 | open, 2 ([#684](https://github.com/ako/mxcli/issues/684)) |
+| `layout flows` introduces MPR008 overlaps | **1 remains**, filed as [#3190](https://github.com/ako/mxcli/issues/3190) | **still 1** — [#3190](https://github.com/ako/mxcli/issues/3190) open, skip unchanged | **still 1** — [#3190](https://github.com/ako/mxcli/issues/3190) open | **still 1** — [#3190](https://github.com/ako/mxcli/issues/3190) open |
 | 62 / 64 — `mdl 2` and `mdl 1` readiness | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| page round-trip pass 1, pages reported `Unchanged` | 16 of 20 | 16 of 20 | **17 of 20** | 17 of 20 |
-| page round-trip pass 2 — the number that matters (#67) | 20 of 20 | 20 of 20 | 20 of 20 | 20 of 20 |
+| page round-trip pass 1, pages reported `Unchanged` | 17 of 20 | **2 of 5** — cosmetic (#67) | **2 of 4** — cosmetic (#67) | **2 of 4** — cosmetic (#67) |
+| page round-trip pass 2 — the number that matters (#67) | **5 of 5** — 15 pages belonged to the dropped modules | **5 of 5** | **4 of 4** — MyFirstModule dropped (#86) | **4 of 4** |
 | 65 — `fieldset`'s false `NOT SHOWN` note | fixed | fixed | fixed | fixed |
-| 65 — `make sync-mods` needs `rsync` | fixed | fixed | fixed | fixed ([#1214](https://github.com/ako/mxcli/issues/1214)) |
+| 65 — `make sync-mods` needs `rsync` | fixed ([#1214](https://github.com/ako/mxcli/issues/1214)) | fixed | fixed | fixed |
 | 66 — PR 1497's BSON v1 → v2 migration | merged, no-op holds | merged, no-op holds | merged, no-op holds | merged, no-op holds |
-| 10 — `alter entity … add attribute` not re-runnable | **exec rolls back** | same | same | same — and `MDL108` now catches a drop still in use (#75) |
-| 69 — `MDL-WIDGET08` refuses a stored `pagingPosition: 'below'` | fixed, stays fixed | fixed | fixed | fixed |
-| 68 — PR 1798's source catalog build | merged | merged | **436 opens / 436 units** | holds |
-| a single `describe` — `.mxunit` files opened | 31 | **1** (#1804) | **0** | 0 |
-| 70 — PR 1802's incremental source rebuild | **new**, verified across 8 edits | merged + unit layer | **0.82 s** | holds |
-| 72 — v0.29.0's two-layer incremental catalog | — | **new** | holds | holds |
-| 72 — `E015`, a new always-true-comparison warning | — | **new**, correct both ways | holds | holds |
-| 73 — `CONV021`, change/create then commit as two activities | — | — | **new**, 20 true positives | **0 — fixed in #74** |
-| 73 — `SEC013`, security level Off ignores every grant | — | — | **new** | accepted, not a defect — security is deliberately off |
-| 75 — `verify`, a single regression gate | — | — | **new command**, adopted as `scripts/verify.sh` | the gate's first real pass — clean |
-| 76 — `MPR020`, domain model never laid out | — | — | — | **new rule**, 0 findings here |
-| 75 — `verify` drops the lint stage's resolved count | — | — | **new**, [#2506](https://github.com/ako/mxcli/issues/2506) | **FIXED** — `1 resolved` in text and JSON |
-| 75 — `MDL108`, dropping a member a document still uses | — | — | **new** | holds |
-| 75 — `MPR019`, unindexed XPath constraint | — | — | **new**, 5 info | 5 info |
-| lint total | 465 | 486 → **446** after #74 | **451** | 451 — unchanged |
-| 71 — `check --references` misses the target of 9 of 11 statement forms | [#1821](https://github.com/ako/mxcli/issues/1821) | **FIXED — 11 of 11** | stays fixed | stays fixed — issue **closed** |
+| 10 — `alter entity … add attribute` not re-runnable | same — and `MDL108` now catches a drop still in use (#75) | same | same | same |
+| 69 — `MDL-WIDGET08` refuses a stored `pagingPosition: 'below'` | fixed | fixed | fixed | fixed |
+| 68 — PR 1798's source catalog build | holds | holds | holds | holds |
+| a single `describe` — `.mxunit` files opened | 0 | 0 | 0 | 0 |
+| 70 — PR 1802's incremental source rebuild | holds | holds | holds | holds |
+| 72 — v0.29.0's two-layer incremental catalog | holds | holds | holds | holds |
+| 72 — `E015`, a new always-true-comparison warning | holds | holds | holds | holds |
+| 73 — `CONV021`, change/create then commit as two activities | **0 — fixed in #74** | 0 | 0 | 0 |
+| 73 — `SEC013`, security level Off ignores every grant | accepted, not a defect — security is deliberately off | accepted, not a defect — security is deliberately off | accepted, not a defect — security is deliberately off | accepted, not a defect — security is deliberately off |
+| 75 — `verify`, a single regression gate | **first real catch** — failed on `MPR021`, exit 18 | holds — exit 0 | holds — exit 0 | holds — exit 0 |
+| 77 — `MPR021`, association line crossing an entity | **new**, 1 true positive — **fixed** by hand | 0 | 0 | 0 |
+| 77 — `CONV012` tightened: condition reused as a caption | 0 | 0 | 0 | 0 |
+| 80 — `CONV029` names six unused Marketplace modules | **0 — modules removed (#82)** | 0 | 0 | 0 |
+| 82 — `drop module` leaves demo users pointing at the dropped entity | **new**, filed as [#3186](https://github.com/ako/mxcli/issues/3186) | **FIXED** — demo users repointed at `System.User` (#84) | **FIXED** — repointed at `System.User` (#84) | fixed (#84) |
+| 82 — `ARCH004` on `Sudoku` | **1 info**, surfaced once the noise modules went | 1 info | 1 info | 1 info |
+| 81 — the `fix(describe)` cluster vs this project | **0 of 73 descriptions changed**, measured against the previous build | not re-measured | not re-measured | not re-measured |
+| 81 — `$x = call …` re-assigning a variable in scope | **accepted**, desugared; the sugar is write-only | accepted, desugared; the sugar is write-only | accepted, desugared; the sugar is write-only | accepted, desugared; the sugar is write-only |
+| 79 — `MDL108` misses a `drop` of a document still in use | fixed | fixed | fixed | fixed |
+| 77 — `CONV022` / `CONV023` / `CONV024` / `MPR022` | **new**, 0 findings; `CONV022`'s 0 vouches for #74 | 0 findings | 0 findings | 0 findings |
+| 76 — `MPR020`, domain model never laid out | 0 | 0 | 0 | 0 |
+| 75 — `verify` drops the lint stage's resolved count | fixed | fixed | fixed | fixed |
+| 75 — `MDL108`, dropping a member a document still uses | holds | holds | holds | holds |
+| 75 — `MPR019`, unindexed XPath constraint | 5 info | 5 info | 5 info | 5 info |
+| lint total | **451** after the removal | **451**, unchanged | **386** after #86 and the rule refresh (#85) | **366** after the `CUSTOM002` config (#88) |
+| 71 — `check --references` misses the target of 9 of 11 statement forms | stays fixed | stays fixed | stays fixed | stays fixed |
+| 84 — published OData pre-flight: non-persistent read/write, double publish, duplicate set name, unknown member | — | **new**, 5 of 5 refused with the documented code, 3 of 3 controls pass; MxBuild agrees | not re-measured | not re-measured |
+| 86 — `drop module` drops valid user roles; local build crashes (NRE) | — | — | **new, then FIXED** — [#3211](https://github.com/ako/mxcli/issues/3211) closed, re-verified from the repro | stays fixed — re-verified from the repro (#87) |
+| 87 — the flow check sweep: `synchronize`, `log` node, Java action, snippet cycle | — | — | **new**, 6 of 7 refused; the cross-script snippet cycle is missed ([#3242](https://github.com/ako/mxcli/issues/3242)) | holds; the cross-script snippet cycle still open ([#3242](https://github.com/ako/mxcli/issues/3242)) |
+| 87 — Mendix 11.18 testflows (`create testflow`, `assert`, `test --testflows`) | — | — | **new**, pass and fail both verified end to end | **9 testflows**, in the gate (#87, #88) |
+| 89 — PR 3270: `break`/`continue` outside a loop, `call nanoflow` in a microflow, retrieve from a list | — | — | — | **new**, 11 of 11 refused (`MDL134`/`135`/`136`), 5 of 5 controls pass |
+| 89 — PR 3271: one unreadable widget definition hides the rest | — | — | — | **new**, 20 → **43** definitions; `fieldset` went from refused to accepted. Cascade and silence both fixed; the `MDL-WIDGET25` wording filed as [#3272](https://github.com/ako/mxcli/issues/3272) |
 
-`04785b2ae` carries 70 non-merge commits over `8bf601162`. Every correctness row
-held, and this was the first pass driven by the committed gate rather than a
-hand-rolled sweep. **Both issues this project filed upstream are now closed and
-verified fixed**: [#1821](https://github.com/ako/mxcli/issues/1821) and
-[#2506](https://github.com/ako/mxcli/issues/2506), the latter two days after
-filing. Full write-up in #76.
+`7a4723039` carries 62 non-merge commits over `beebe0e03`. The gate is
+**identical on every row**, and this pass went looking for why rather than
+stopping at "nothing changed": the previous build was rebuilt from source and
+every description this project has was diffed against it. Full write-up in #81.
 
 Both 2026-10-23 builds measure **identically** on every row. `a059cb3c7` carried a
 large cluster of describe-round-trip commits and `c289c6e25` adds one more
@@ -6623,6 +6637,1645 @@ user rather than as its author is the pass where the noise became obvious.
 measures, and the navigation work is untested here: this project has one
 `Responsive` profile with a single menu item, which exercises almost none of it.
 Recorded as untested rather than as passing.
+
+---
+
+## 77. The gate's first real catch: `MPR021` fails the build, and `layout` says it cannot fix it
+
+> **271 non-merge commits across v0.34.0 and v0.35.0, and the gate earned its
+> keep.** It failed with exit 18 on one new warning and refused to run stage 2.
+> The warning was right, the tool's own suggested remedy was honest about not
+> being able to fix it, and the fix was a one-line placement by hand.
+
+```
+$ scripts/verify.sh
+  lint     FAILED   23 new (22 below the failure threshold: 22 info), 451 pre-existing
+      [warning] MPR021 Move_Game: The association line 'Move_Game' on the Sudoku
+                domain model diagram runs through Cell, which it does not connect.
+Result: FAILED (exit 18)
+verify: the gate failed (exit 18) — stopping before stage 2
+```
+
+Thirteen seconds to a clear verdict on a 271-commit hop. Every previous pass in
+this document reached that conclusion by reading five or six command outputs and
+comparing them against remembered numbers.
+
+### What the 23 new findings were
+
+| rule | severity | count | status |
+|---|---|---|---|
+| `MPR021` (AssociationCrossesEntity) | **warning** | 1 | new rule — true positive, **fixed** |
+| `CONV012` (ExclusiveSplitCaption) | info | 22 | **existing** rule, tightened — accurate, not yet acted on |
+
+Worth separating those two, because the note above the result only covered half:
+
+```
+Note: CONV022, CONV023, CONV024, MPR021, MPR022 ran and are not in the
+      baseline's recorded rules; all their findings are reported as new.
+```
+
+`CONV012` is **not** in that list — it was already among the baseline's 65
+recorded rules with **0 findings**, and now reports 22. So its logic was widened
+in this batch, from "caption is empty" to also "caption is the whole condition
+repeated". A rule going 0 → 22 without appearing in the new-rules note is the
+case the note cannot flag, and the only way to tell the two apart is to check the
+baseline's recorded rules against its findings, which is what I did rather than
+assume all 23 came from the five named rules.
+
+### `MPR021`, and a remedy that admits its limits
+
+```
+→ Run 'mxcli layout --module Sudoku': it keeps cross-module lines clear and
+  orders each column for the fewest crossings. A line between entities several
+  columns apart can still need an entity moved by hand.
+```
+
+That last sentence turned out to be exactly this project's case. `Game`, `Cell`
+and `Move` all sat at `y=100`; `Move` references both `Game` and `Cell`, so
+layout puts them in columns 0, 1, 2 of one row and the `Move_Game` line must
+cross the `Cell` box. `mxcli layout --dry-run` says so itself:
+
+```
+Sudoku: crossings 1 -> 1 (lines crossing lines 0 -> 0, lines through a box 1 -> 1)
+```
+
+**It would have moved all three entities and fixed nothing** — and it says that
+before you run it. A suggestion that names its own failure case, and a `--dry-run`
+that proves it in one line, is the counter-example to #63, where a message named
+a replacement that silently changed meaning.
+
+Fixed by taking `Cell` off that row: `alter entity Sudoku."Cell" set position
+(400, 340)`. Probed for the minimum that works — `y=300` still reports
+`MPR021=1`, because the box itself intersects the line; `y=340` clears it. Both
+`mdlsource/01-domain-model.mdl` (so a build from scratch is right) and the stored
+model (because `create entity if not exists` only places an entity it creates)
+carry it, with the reason in a comment so the next person does not "tidy" the
+three entities back into one row.
+
+### `CONV022`'s zero vouches for #74
+
+`CONV022 (CommitSkipsBeforeCommit)` flags `commit without events` on an entity
+that has a before-commit handler, which then does not run. This project now has
+**21** `commit without events` statements, and #74 created several of them by
+folding `change`+`commit` pairs into one activity with `commit without events`.
+If any entity had a before-commit handler, that refactor would have silently
+disabled it.
+
+`CONV022` reports 0, and the reason is checkable rather than lucky:
+`CATALOG.ENTITY_EVENT_HANDLERS` has **0 rows**. So there was never an event
+handler to skip, and last month's fold is sound for a reason, not by chance. A
+new rule retroactively clearing an old refactor is the nicest thing a linter has
+done for this project.
+
+`CONV023` (partial commit on error), `CONV024` (commit before validation) and
+`MPR022` (agent/MCP documents naming a document the project lacks) also report 0.
+
+### The 22 `CONV012` findings are real, and left alone on purpose
+
+```
+ℹ Exclusive split in 'Sudoku.ACT_ApplyValue' is captioned with its whole condition
+  ($Game/NotesMode and $Cell/Value = empty). Studio Pro draws the caption inside
+  the diamond, where a long condition wraps mid-token.
+  → Caption the decision with a short phrase, e.g. 'Order valid?'
+```
+
+Accurate: 22 decisions across the engine flows use the condition as the caption.
+The remedy needs a human-meaningful phrase per decision — `'Notes mode?'`,
+`'Square empty?'` — which is judgment, not a transformation, so it is not
+something to script. The rule rates them `info`, the gate passes with them
+(`22 below the failure threshold`), and **the baseline was deliberately not
+re-recorded**, so they keep being reported rather than quietly absorbed.
+
+That leaves the gate reporting 22 new findings on every run, which is the noise
+problem #76 was about — so this is a decision with a short shelf life, not a
+resting state. Either the captions get written or the findings get accepted into
+the baseline on purpose; what should not happen is a third pass where the 22 are
+still scrolling past unread.
+
+### Everything else held
+
+Pages 17/20 pass 1 and **20/20 pass 2**, microflows 50/50, `mx check` 0 errors,
+tests 44/44, `brain check` OK. The branch was fast-forwarded onto `main` first:
+PR #22 merged on 2 December, so per this repo's convention follow-up work
+restarts from the default branch rather than stacking on merged history — and
+with 0 commits ahead, that was a fast-forward, not a rebase.
+
+### Not reached
+
+271 commits is far more than one small project can exercise: `feat(cdc)`,
+the OData and business-event work, and most of the 29 `check` additions have no
+construct here to fire on. Recorded as untested rather than as passing.
+
+---
+
+## 78. Writing the 22 decision captions: eight loop bodies, and one `MPR008` overlap gone
+
+> **`CONV012` 22 → 0.** Each caption is a short question naming the decision, not
+> a restatement of its condition. Getting them into the stored model took eight
+> `replace body of <loop>` statements, because a caption on a decision inside a
+> loop is exactly what `create or modify microflow` will not splice.
+
+The captions, read out of the surrounding code rather than paraphrased from the
+condition:
+
+| flow | condition | caption |
+|---|---|---|
+| `ACT_ApplyValue` | `$Game/NotesMode and $Cell/Value = empty` | `Pencil a note?` |
+| `ACT_LogMove` | `$Game = empty or $Cell = empty` | `Nothing to log?` |
+| `ACT_DealGame` | `$c < 8 and substring($regions …) != substring(…$i + 1…)` | `Region edge right?` |
+| `ACT_DealGame` | `$r < 8 and substring($regions …) != substring(…$i + 9…)` | `Region edge below?` |
+| `ACT_DealGame` | `$c = 2 or $c = 5` | `Box edge right?` |
+| `ACT_DealGame` | `$r = 2 or $r = 5` | `Box edge below?` |
+| `ACT_DealGame` | `$isDiagonal and ($r = $c or $r + $c = 8)` | `On a diagonal?` |
+| `ACT_DealMix` | `substring($puzA …) != '0' or substring($puzB …) != '0'` | `Given in either grid?` |
+| `ACT_DealMix` | `$inA = false and $inB = false` | `Outside both grids?` |
+| `ACT_DealMix` | `($inA and ($c = 2…)) or ($inB and ($c = 8…))` | `Box edge right?` |
+| `ACT_DealMix` | `($inA and ($r = 2…)) or ($inB and ($r = 8…))` | `Box edge below?` |
+| `ACT_DealMix` | `$inA and $inB` | `Shared square?` |
+| `ACT_MarkPeers` | `$sel > 0 and $C/Value = $sel` | `Same digit as selection?` |
+| `ACT_Refresh` | `$correct = $playable and $playable > 0` | `Board solved?` |
+| `ACT_SolveGrid` | `parseInteger(substring($Regions, $i, 1)) = $rk` | `Cell in this region?` |
+| `ACT_SolveGrid` ×2 | `$u >= 9 and $u < 18` | `Column unit?` |
+| `ACT_SolveGrid` ×2 | `$u >= 18 and $u < 27` | `Box unit?` |
+| `SUB_ValidateGrid` | `$verdict = 'OK' and find($Grid, '0') >= 0` | `Grid incomplete?` |
+| `SUB_ValidateGrid` | `$verdict = 'OK' and length($seen) != 9` | `Unit not nine squares?` |
+| `TST_GenMixValid` | `substring($a …) != substring($b …)` | `Overlap mismatch?` |
+
+`ACT_SolveGrid`'s pair is the clearest case for the rule: `$u` is a unit index,
+0–8 rows, 9–17 columns, 18–26 boxes. `$u >= 9 and $u < 18` tells a reader
+nothing; `Column unit?` tells them everything, and the condition is still one
+click away. That is the whole value of the rule, and it is invisible until you
+read the code around the decision — which is why this was never scriptable from
+the condition text.
+
+### Eight loop bodies, because a caption is a change to a decision
+
+Three flows took the captions by ordinary splice (`ACT_ApplyValue`,
+`ACT_LogMove`, `ACT_Refresh` — all top-level decisions). The other six refused:
+
+```
+✗ exec would refuse this statement: create or modify microflow Sudoku.ACT_DealGame:
+  … the While at (2367, 1150) changes inside its body: a decision in it (the If at
+  (1490, 80)) is changed or taken out; inside a loop body the splice inserts, drops
+  and replaces plain activities only — not a decision …        [MDL-V1-REBUILD]
+```
+
+Same wall as #74, six times over. Rather than hand-write six extractions, I
+computed which loops actually needed rebuilding by walking the source and
+recording the **outermost** enclosing loop of every caption added — one replace
+of an outer body covers every nested decision inside it:
+
+| flow | loops to rebuild |
+|---|---|
+| `ACT_DealGame` | `while $i < 81` **@2** |
+| `ACT_DealMix` | `while $i < 9`, `while $i < 225` |
+| `ACT_MarkPeers` | `loop $C in $Cells` |
+| `ACT_SolveGrid` | `while $rk < 9`, `while $progress and $guard < 60` |
+| `SUB_ValidateGrid` | `while $u < 9 and $verdict = 'OK'` |
+| `TST_GenMixValid` | `while $i < 3 and $verdict = 'OK'` |
+
+Two things that analysis caught which reading the error messages would not:
+
+- **`ACT_DealGame` has two loops with the identical header `while $i < 81`.** My
+  extractor refused with `AMBIGUOUS: 2 loops match` instead of taking the first,
+  and the captions turned out to be in the **second** (the cell-styling pass, not
+  the digit-placing one), so the target carries `@2`. A generator that silently
+  picked occurrence 1 would have rebuilt the wrong loop with the wrong body —
+  and it would have checked clean.
+- **The refusals named inner loops, not the ones to replace.** `TST_GenMixValid`'s
+  message pointed at `while $j < 3 and $verdict = 'OK'`; the caption's outermost
+  enclosing loop is `while $i < 3 …`. Following the message literally would have
+  left the outer loop's copy of the decision untouched and needed a second round.
+
+All eight passed `check` before anything was written, the whole sequence was
+rehearsed on a scratch copy first, and only then applied.
+
+### Result
+
+| | before | after |
+|---|---|---|
+| `CONV012` | 22 | **0** |
+| `MPR008` — overlapping activities | 2 | **1** |
+| lint total | 473 | **450**, 0 errors |
+| `mx check` | 0 errors | 0 errors |
+| tests | 44 of 44 | 44 of 44 |
+| page round trip pass 2 | 20 of 20 | 20 of 20 |
+| microflow round trip | 50 of 50 | 50 of 50 |
+
+**One of [#684](https://github.com/ako/mxcli/issues/684)'s two `MPR008` overlaps
+is gone**, unasked: rebuilding those loop bodies re-laid out the activities
+inside them and resolved one. The gate reported it as the thing gates almost
+never report:
+
+```
+lint     PASSED   0 new, 450 pre-existing (357 warnings, 93 info), 1 resolved
+```
+
+That `1 resolved` is [#2506](https://github.com/ako/mxcli/issues/2506)'s fix
+doing its job on a real improvement rather than on the probe I filed it with.
+Nice to see the loop close: found by accident while testing the gate, filed,
+fixed upstream in two days, and now reporting actual progress on this project.
+
+Baseline re-recorded at **450 findings from 70 rules** — the 22 are gone because
+they were *fixed*, not accepted, and the five new rules of #77 are now recorded
+so the "ran and are not in the baseline's recorded rules" note is quiet again.
+
+---
+
+## 79. `MDL108` covers a dropped domain-model member, not a dropped document — filed as #2915
+
+> **Found while weighing whether to rebuild six flows by dropping them.** A
+> script that drops a microflow seven documents call reports `Check passed!`, and
+> `mx check` then reports **24 errors**. The attribute case is the control: it is
+> caught, with a message naming every user.
+
+`MDL108` arrived in #75 and is one of the strongest checks this project has met —
+dropping `Game.Message` names all seven documents still using it and the exact
+mxbuild errors to expect. Its coverage, though, is narrower than the symmetrical
+cases. Each row below drops something other documents still use, on a fresh copy:
+
+Re-measured on `45db12f9e` before filing, and the line falls between
+**documents** and **domain-model members**, not where I first put it:
+
+| dropped | `check --references` | `mx check` after |
+|---|---|---|
+| **microflow** `ACT_DealGame` (6 callers) | **`Check passed!`** | **24 errors** |
+| **page** `Game_Play` | **`Check passed!`** | **10 errors** |
+| **enumeration** `Variant` | **`Check passed!`** | **15 errors** |
+| **nanoflow** `NF_ToggleNotes` (2 callers) | **`Check passed!`** | **2 errors** |
+| attribute `Game.Message` (7 users) | `MDL108` ✔ | 9 |
+| association `Move_Game` | caught ✔ | 5 |
+| entity `Cell` | caught ✔ | 135 |
+
+So `MDL108` does exactly what its own description says — "an attribute, entity or
+association" — and the gap is that no equivalent exists for a document. My first
+note had `association` untested and guessed the split wrongly as
+"attribute vs everything else".
+
+Two details the verbatim output gave up, both sharper than the bare table:
+
+- **The check's own summary line sits right beside the gap.** It prints
+  `✓ … no unstated member drops, no drop of a member still in use, …`. That is
+  true, and strictly about *members* — but a reader who has just written
+  `drop microflow` reads it as covering their statement.
+- **`exec` warns about grants, not about the references it breaks.** For a
+  microflow or page it names the grants it removed and how to re-grant them, and
+  says nothing about the six callers now dangling. The attribute case does the
+  opposite and does it well, naming every user and the exact mxbuild codes. So
+  "exec warns" — which is what I wrote first — is true but not reassuring: the
+  warning is about something else.
+
+**Filed as [#2915](https://github.com/ako/mxcli/issues/2915).** Checked against
+[#2468](https://github.com/ako/mxcli/issues/2468) first, which is a false
+negative *inside* `MDL108`'s attribute scope (an attribute reached through a
+snippet parameter is missing from the catalog); here the references are in the
+catalog — `LIST CALLERS OF` finds all six — and the statement form simply is not
+checked. Same shape as [#1821](https://github.com/ako/mxcli/issues/1821), which
+was fixed by extending the check to the symmetrical forms.
+
+**A harness note, because it nearly produced a fabricated issue.** The first
+re-run put a label with a space into a path variable, so `tar` and `cd` took it
+as two arguments, every row ran against an empty directory — and every row still
+printed `check=missed`. Five rows of "confirmed" from a test that measured
+nothing. The tell was the `mx check` column coming back blank. The table above
+is from a harness that asserts the project exists, that `exec` actually wrote
+something, and that `mx check` returned a verdict, before it records a row.
+Third time this document has caught a harness agreeing with its author
+(#51, #71, #78's ambiguous loop) — the pattern is now reliable enough to plan
+for: **a sweep that confirms a hypothesis on every row has not been validated
+until something in it has failed.**
+
+---
+
+## 80. v0.38.0: ten new rules, and `CONV029` independently names the spec's "do not copy" list
+
+> **199 non-merge commits across three releases, gate clean.** Six new findings,
+> all from one rule, and all six name dependencies the specification written the
+> previous day had already marked as droppable — arrived at from the other
+> direction.
+
+`scripts/verify.sh` on `beebe0e03`: lint `6 new (6 info), 450 pre-existing`,
+`mx check` 0 errors, pages 17/20 pass 1 and **20/20 pass 2**, microflows 50/50,
+tests 44/44, `brain check` OK, exit 0.
+
+### Ten new rules, six findings
+
+The gate's note named "ARCH004, ARCH005, CONV026, CONV027, CONV028, CONV029,
+PERF002, PERF003 and 1 more" — comparing the baseline's recorded rules against
+the current set gives **ten**: the eight named plus `CONV025` and `PERF004`.
+Worth doing that diff rather than trusting the abbreviation; "and 1 more" was two.
+
+| rule | what it looks for | findings here |
+|---|---|---|
+| `CONV029` UnusedMarketplaceModule | a Marketplace module nothing references | **6** |
+| `ARCH004` MultiContextModule | a module whose documents form several clusters | 0 |
+| `ARCH005` MarketplaceInternalUse | app code reaching into a module's internals | 0 |
+| `CONV026` ValidationStopsAtFirstFailure | validation that returns on the first bad field | 0 |
+| `CONV027` LiteralEndpoint | a REST URL written as a literal | 0 |
+| `CONV028` DuplicatePageDataSource | two widgets loading the same data on one page | 0 |
+| `PERF002` QueryPerIteration | a retrieve or connector call inside a loop (N+1) | 0 |
+| `PERF003` InMemoryAggregation | aggregating in the flow instead of the database | 0 |
+| `PERF004` NestedLoopJoin | two lists matched with nested loops (N×M) | 0 |
+| `CONV025` ScatteredCommits | one entry point committing an entity in several flows | off by default |
+
+The zeros are worth a sentence, because three of them are the rules most likely
+to fire on an engine like this one. `PERF002`, `PERF003` and `PERF004` all look
+for database work inside loops — and this app's loops are string arithmetic over
+an 81-character grid, not retrieves. The grid engine never touches the database
+inside a loop; it materialises `Cell` rows once, after the string work is done
+(§ specification 5–6). That the performance rules stay silent on a project whose
+flows are *full* of nested loops is a good sign for the rules, not just for the
+project.
+
+`CONV028` staying silent also confirms the board pages are not double-loading:
+each is one data view over the `Game` with one gallery over its cells.
+
+### `CONV029` and the specification agree, from opposite directions
+
+All six findings are the same rule naming six modules:
+
+```
+Marketplace module Administration is installed but nothing in the app uses it:
+  none of its 21 documents is referenced from the app's modules, navigation, settings …
+```
+
+— and the same for `Atlas_Web_Content` (89 documents), `DataWidgets` (5),
+`FeedbackModule` (51), `NanoflowCommons` (50) and `WebActions` (9).
+
+Those are **exactly** the six the specification's "do not copy" section had
+reached by a different route the day before: reading what the four pages and
+fifty flows actually reference. One was derived from the app's own structure, the
+other computed from the reference graph, and they landed on the same six. That is
+the most useful kind of confirmation — two independent methods, one answer.
+
+The specification has been sharpened with what this pass measured precisely:
+**`Atlas_Core` plus one widget package is the whole requirement.** Of the 33
+widget packages the template ships, the four `Sudoku` pages place exactly one
+pluggable widget — `com.mendix.widget.web.gallery.Gallery` — and `Home` places
+none. Every other widget in the project (Combobox, Data Grid 2 and its filters,
+Charts, Maps, sliders, Badge) appears only on `Administration`'s pages.
+
+**One trap that `CONV029` cannot warn about, now recorded in the spec.** The
+finding says the `DataWidgets` *module* is unused, and it is right: that module
+holds only the `Filter_Operators` enumeration. But the **Gallery widget package
+is not part of the module** — it lives at
+`widgets/com.mendix.widget.web.Gallery.mpk`. Removing the module is safe;
+removing "DataWidgets and its widgets" in one sweep would take the Gallery with
+it and break all three board pages. The rule is accurate at the level it works
+at, and acting on it needs one more fact than it carries. Checked before
+believing the finding, because "the boards use a gallery and the gallery is a
+DataWidgets widget" looked at first like a false positive.
+
+### Not acted on
+
+The six are accurate and point at real cleanup — about 225 documents of unused
+Marketplace module — but removing Marketplace modules is a change to the app, not
+a verification of a build, and nobody asked for it. **The baseline was
+deliberately not re-recorded**, so they stay visible rather than being absorbed;
+the gate passes with them because they are `info`.
+
+### Not reached
+
+199 commits weighted toward `fix(check)` (21) and `fix` (36). The REST, OData and
+business-event checks have nothing to fire on here, and `CONV025` is off by
+default. Recorded as untested rather than as passing.
+
+---
+
+## 81. Five describe fixes, zero bytes changed — and a new MDL sugar that only works on the write path
+
+> **62 commits, gate identical on every row.** Rather than record another
+> "no movement", this pass rebuilt the previous build and diffed **all 73
+> descriptions** this project has: 20 pages, 50 microflows, 3 entities. Not one
+> byte moved. Separately, a new MDL form that the previous build refused now
+> works — and `describe` hands back something other than what you wrote.
+
+### Proving a non-result instead of asserting one
+
+The batch's most interesting cluster is five `fix(describe)` commits, and
+`describe` is what this document's headline metric is built on. The gate said
+pass 1 was still 17 of 20 and pass 2 still 20 of 20, which is consistent with
+"nothing changed" — and equally consistent with two changes cancelling out.
+
+The scratchpad was empty (fresh container), so there was no previous binary to
+compare against. Building `beebe0e03` from source took about two minutes, which
+is cheap next to guessing:
+
+| compared | differing |
+|---|---|
+| 20 pages | **0** |
+| 50 microflows | **0** |
+| 3 entities | **0** |
+
+**Zero of 73.** The five describe fixes changed nothing this project can see.
+
+### Why, which is the part worth keeping
+
+A construct audit explains the zero rather than leaving it a coincidence. Each
+`fix(describe)` and `fix(check)` in this batch targets something, and this
+project has almost none of it:
+
+| the fix targets | present here |
+|---|---|
+| `on error continue` inside an error handler | **0** |
+| `CASE` / enum split outcome sides | **0** |
+| a background image's setting and content widgets | **0** |
+| `TabIndex` on built-in widgets | **0** |
+| `returns Void` for a code action | **0** (no Java/JS actions in `Sudoku`) |
+| a list variable in a retrieve's XPath | **0** (no XPath retrieves) |
+| the classic layout table (`Forms$Table`) | **0** |
+| widget texts in the default language, **with tooltip params** | `contentparams` ×36, **tooltips 0** |
+
+So exactly one targeted construct exists here — `contentparams`, 36 uses — and
+the fix that touches it is about tooltip parameters and non-default languages.
+This project is single-language `en_US` with no tooltips, which is why that one
+lands as a no-op too. A zero with a reason behind it is worth more than a zero.
+
+### `$x = call …` now re-assigns a variable in scope
+
+`036c293a91 feat(microflows): a call re-assigns an existing variable in scope
+(#1257)`. Probed both builds with the same script — a `declare`, then two calls
+writing back into the same variable:
+
+```mdl
+declare $grid String = '';
+$grid = call microflow Sudoku.SUB_ShuffleSolution();
+$grid = call microflow Sudoku.ACT_SolveGrid(Grid = $grid, Diagonal = false, Regions = '');
+```
+
+**Previous build — refused**, and the refusal was right about the platform:
+
+```
+✗ '$grid' is created twice in this microflow — first by declare, then by call
+  microflow. A microflow's variable names are unique flow-wide (branches and loop
+  bodies do not open a scope), so mxbuild rejects this with CE0111 "Duplicate
+  variable name".                                                      [MDL063]
+```
+
+**New build — accepted**, and `mx check` reports 0 errors. It works by
+**desugaring**: each call keeps its own output variable and gains a `set`.
+
+```
+declare $grid String = '';
+$grid2 = call microflow Sudoku.SUB_ShuffleSolution();
+set $grid = $grid2;
+$grid3 = call microflow Sudoku.ACT_SolveGrid(Grid = $grid, …);
+set $grid = $grid3;
+```
+
+That is a faithful implementation of what Mendix allows, and the described form
+round-trips (`Unchanged microflow`).
+
+**But the sugar is write-only.** A script using it does not round-trip to
+*itself*: `describe` prints `$grid2 = call …; set $grid = $grid2;` where the
+source said `$grid = call …`. The model is correct and converges, so this is not
+a defect — but it is the asymmetry this document keeps meeting from new angles: a
+convenience on the write path that the read path does not mirror. Anyone keeping
+`mdlsource` as the source of truth and checking it against `describe` should know
+the two will differ by construction wherever this form is used. **This project
+does not use it**, and on that evidence should not adopt it without deciding
+which form `mdlsource` holds.
+
+Probed in a scratch copy throughout; the real project never saw `PROBE_Reassign`
+(confirmed: 0 in the model, clean `git status`).
+
+### Unchanged
+
+`CONV029`'s six unused-Marketplace-module findings still stand, still `info`,
+baseline still deliberately not re-recorded (#80). Pages 17/20 pass 1 and 20/20
+pass 2, microflows 50/50, `mx check` 0 errors, tests 44/44, `brain check` OK.
+
+### Not reached
+
+Of the six `fix(check)` commits, the OQL alias, excluded-code-action, workflow
+timer-boundary and duplicate-name fixes have nothing to fire on here. The two
+`fix(alter microflow)` commits concern placed fragments, which this project does
+not use. `feat(microflows): generate jump to options` is new capability, untested.
+Recorded as untested rather than as passing.
+
+---
+
+## 82. Removing the six unused Marketplace modules: 225 documents gone, and `drop module` leaves the demo users behind
+
+> **`CONV029` 6 → 0.** Six modules, ~225 documents, 653 paths deleted, app still
+> serving. One real defect found on the way: `drop module` tidies the user-role
+> mappings but not the demo users, so the project passes `mx check` and then
+> refuses to build.
+
+Acting on #80. Dropped `Administration`, `Atlas_Web_Content`, `DataWidgets`,
+`FeedbackModule`, `NanoflowCommons` and `WebActions`, keeping `Atlas_Core` (every
+page's layout, the navigation's app icon) and the Gallery widget package.
+
+### What `drop module` does well
+
+```
+Removed Administration.Administrator from 1 user role(s)
+Removed Administration.User from 1 user role(s)
+Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
+Removed themesource/administration/ (module theme source; commit the deletion with the model)
+Removed javasource/administration/ (module Java source; commit the deletion with the model)
+```
+
+It unpicks the **user-role → module-role mappings** by itself, which was the
+dependency I had mapped beforehand and expected to have to repair by hand
+(`Administrator` ← `Administration.Administrator`; `User` ←
+`Administration.User`, `FeedbackModule.User`). It also removes each module's
+`themesource/`, `javasource/` and `javascriptsource/` trees and *says* to commit
+the deletions with the model. That is the right division of labour and it is
+stated rather than left to be discovered.
+
+**It does not touch `widgets/`** — 33 packages before and after. The Gallery
+survives, which is what §2 of the specification warned about: the DataWidgets
+*module* is unused, but the Gallery widget package is not part of it. Verified
+after the fact: definition resolvable, three instances, `galBoard` present.
+
+### The defect: demo users are left dangling
+
+After the drop:
+
+```
+[error] [CE1613] "The selected entity 'Administration.Account' no longer exists."
+        at Demo user 'demo_administrator'
+[error] [CE1613] … at Demo user 'demo_user'
+```
+
+Both demo users carried an **Entity** property pointing at
+`Administration.Account`, the user entity that module supplies. `drop module`
+cleaned up the role *mappings* and left the demo users' *entity reference*
+pointing at nothing.
+
+**Correction to an earlier draft of this entry.** It said `mx check` was clean
+and only the runtime build failed. That was wrong, and the mistake was mine:
+`mx check` **is** mxbuild, and it reported `The app contains: 2 errors.`
+immediately. What actually failed silently was nothing — I had conflated the
+running app's build #3 failure (Java actions compiling against half-deleted
+sources, mid-removal) with `mx check`'s verdict. Caught while building the repro
+for the issue, which is the right time to catch it.
+
+So the accurate sequence is a **pre-flight gap**, the same shape as #2915:
+
+| step | says |
+|---|---|
+| `mxcli check … --references` | **`Check passed`** ← the gap |
+| `mxcli exec` | succeeds, reports the role-mapping and source-tree cleanup |
+| `mx check` | **`The app contains: 2 errors.`** ← catches it |
+
+`check --references` is the documented pre-flight, so a script that drops a
+module passes it and then fails the build.
+
+That is the same family as [#2915](https://github.com/ako/mxcli/issues/2915) —
+something that references a dropped thing is left dangling and only mxbuild
+notices — but a different target: there it was a document naming a dropped
+document, here it is **app security naming a dropped entity**, and the drop that
+causes it is `drop module`, which otherwise cleans up thoroughly. **Not filed
+yet.**
+
+Fixed here by dropping both demo users and switching the feature off, which is
+the honest resolution rather than a workaround: security is `Off` (#73), so no
+demo user was ever created and both were dead weight — the exact "nobody chose
+this" residue #73 recorded and left alone. The cleanup has now collected it.
+
+Two deprecations surfaced writing that three-line script, each only after the
+previous was fixed: `alter project security …` → `alter app security …`
+(`MDL-DEPR554`), then `alter app security demo users off` → `alter app security
+( EnableDemoUsers: false )` (`MDL-DEPR133`). Both messages named the replacement
+exactly; it just takes two rounds to find the bottom.
+
+### Result
+
+| | before | after |
+|---|---|---|
+| modules | 10 | **4** — `Atlas_Core`, `Sudoku`, `System`, `MyFirstModule` |
+| pages in the model | 20 | **5** |
+| `CONV029` | 6 | **0** |
+| lint total | 456 | **451**, 0 errors |
+| `mx check` | 0 errors | 0 errors |
+| tests | 44 of 44 | 44 of 44 |
+| page round trip pass 2 | 20 of 20 | **5 of 5** |
+| microflow round trip | 50 of 50 | 50 of 50 |
+| widget packages | 33 | 33 |
+
+**The dropped modules contributed almost nothing to lint** — 456 → 451 is the six
+`CONV029` findings minus one new arrival, not ~225 documents' worth. Stock
+Marketplace code is clean against these rules; the 450 standing findings were
+always this project's own. Worth knowing before anyone expects a cleanup like
+this to move the lint number.
+
+The page round trip is now **5 of 5 on pass 2** rather than 20 of 20, because 15
+of those 20 pages belonged to the dropped modules. The metric did not improve —
+the denominator shrank. Recorded plainly so a later reader does not mistake it
+for progress.
+
+### `ARCH004` surfaced once the noise was gone
+
+The one new finding:
+
+> Module `Sudoku` may hold more than one context: at least a fifth of its
+> clustered documents fall in each of 2 clusters of the reference graph.
+
+It was silent before and fires now because the clustering is computed over the
+app's modules — with ~225 documents of unrelated Marketplace code gone, the
+`Sudoku` module's own two clusters became proportionally visible. And it is
+**right**: the grid engine (string arithmetic over an 81-character board) and the
+move/UI layer (per-`Cell` work driving the pages) really are two groupings — the
+specification's own build order separates them for exactly that reason.
+
+Left as-is at `info`. The two clusters are deliberate layering inside one game,
+not a modelling error; the rule offers `mxcli brain capture … --accepts
+"ARCH004:<reason>"` for recording that judgement, which is the right move if it
+ever becomes noise.
+
+### Process notes
+
+Rehearsed three times on scratch copies before touching the project — the first
+rehearsal is what caught the demo-user break, the second validated the fix, the
+third confirmed the whole sequence end to end. The app's build **#3 failed**
+mid-removal (Java actions compiling against half-deleted sources) and **#4
+restarted clean**; checked rather than assumed, because a failed build left
+behind would have looked like the removal broke the app.
+
+Baseline re-recorded at **451 findings from 79 rules**.
+
+---
+
+## 83. Two issues worth filing, and two that closed themselves
+
+Taking stock after the module removal, against `7a47230391`.
+
+### Verified fixed since they were filed
+
+- **[#2915](https://github.com/ako/mxcli/issues/2915)** — closed as completed,
+  and **genuinely fixed**. Re-measured all five forms: `drop microflow`,
+  `drop page`, `drop enumeration`, `drop nanoflow` and the `alter entity drop
+  attribute` control are now **all caught** by `check --references`. It was 1 of
+  5 when filed.
+- **[#1821](https://github.com/ako/mxcli/issues/1821)**, **[#1214](https://github.com/ako/mxcli/issues/1214)**,
+  **[#2506](https://github.com/ako/mxcli/issues/2506)** — all closed and
+  previously re-verified here.
+
+### Filed (1): `drop module` leaves the demo users dangling — [#3186](https://github.com/ako/mxcli/issues/3186)
+
+Finding #82, reproduced during the module removal. `drop module` unpicks the
+user-role → module-role mappings and the module's source trees, but not the
+**demo users' `Entity` property**. After dropping `Administration`:
+
+```
+$ mxcli check drop.mdl -p Sudoku.mpr --references
+Check passed                                        <- the gap
+
+$ mxcli exec drop.mdl -p Sudoku.mpr
+Removed Administration.Administrator from 1 user role(s)
+Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
+
+$ mx check Sudoku.mpr
+[error] [CE1613] "The selected entity 'Administration.Account' no longer exists."
+        at Demo user 'demo_administrator'
+The app contains: 2 errors.
+```
+
+A pre-flight gap, not a silently broken model — `mx check` catches it, and an
+earlier draft of #82 wrongly said it did not. Nearest relatives are
+[#2015](https://github.com/ako/mxcli/issues/2015) (`drop user role` leaving
+`AdminUserRole` dangling — same family, different drop and target, closed) and
+#2915 (a document naming a dropped document). This one is **app security naming a
+dropped entity**, from the drop that otherwise cleans up most thoroughly.
+
+### Filed (2): a flow `layout flows` refuses forever — [#3190](https://github.com/ako/mxcli/issues/3190)
+
+[#684](https://github.com/ako/mxcli/issues/684) is closed as completed, and this
+project still reports **one** `MPR008`:
+
+```
+⚠ Activities '(merge)' (2815,1730) and '(unnamed)' (2740,1730) overlap in
+  microflow 'Sudoku.ACT_Refresh'.                                    [MPR008]
+```
+
+Re-running `mxcli layout flows --module Sudoku` does not clear it, and says why:
+
+```
+Sudoku.ACT_Refresh: skipped — its ExclusiveMerge has 0 outgoing flows after a
+  rebuild where it has 1, so it does not round-trip through MDL
+```
+
+So `layout flows` **refuses this flow permanently**, and the overlap it would fix
+is therefore unfixable by any mxcli tool. That is the residue #684's closure left
+behind, and the cause is one step upstream of layout: a merge node that would not
+survive a rebuild.
+
+**The distinction that makes this precise, and that cost a measurement to find.**
+The flow round-trips fine through the **splice** path and not through the
+**rebuild** path:
+
+| path | result |
+|---|---|
+| `describe` → `exec` (splice) | **`Unchanged microflow`** |
+| `describe` before vs after that replay | **identical** |
+| `mx check` after | **0 errors** |
+| rebuild, per `layout flows`' own analysis | **ExclusiveMerge loses its 1 outgoing flow** |
+
+So "does it round-trip?" has two answers depending on which writer you ask, and
+mxcli is the one telling you they differ. A minimal repro resisted a first
+attempt — a plain `if`/`else` inside a `while` lays out fine — so the report
+should point at the real flow in the public `ako/mxcli-sudoku`, which is more
+useful than a reduction that does not reproduce.
+
+**This also marks a weakness in this document's own gate.** `scripts/verify.sh`
+reports "microflows 50/50 round-trip", and that check is `describe` → `check`,
+which passes here. It does not exercise the rebuild path, which is where this
+flow fails. The 50/50 is true for what it measures and should not be read as
+"every flow survives any writer" — the same lesson as #67, where the page metric
+meant less than it looked like.
+
+### Not worth filing
+
+- **#81's write-only sugar** (`$x = call …` describing back as `$x2 = call …;
+  set $x = $x2;`). The model is correct and converges; it is an asymmetry to know
+  about, not a defect.
+- `ARCH004`, `MPR019`, `MPR011`, `CONV010`, `CONV009`, `SEC013` — accurate,
+  `info`-or-accepted, and deliberate here.
+
+---
+
+## 84. `main @ d1864d9e19`: #3186 fixed better than asked, and a new OData pre-flight check that MxBuild agrees with
+
+Two builds since finding 83's pass: `b415d6935d` (gated green while PR #23 was
+being raised, not written up) and `main` at **`d1864d9e19`** (2026-12-20), the
+build under test here.
+
+### The delta is three Go files
+
+`git show` on the build clone's `HEAD` printed 12,499 files and 1.8M insertions,
+and `git merge-base --is-ancestor` said the previous build was *not* an ancestor.
+Both readings are artefacts of the `--depth 1` clone: with no parent recorded,
+the commit reads as a root and `git show` diffs it against the empty tree. The
+honest delta is `git diff <old> <new>`, which works on any two present objects
+whatever the history depth:
+
+```console
+$ git diff --stat b415d6935d d1864d9e19 -- '*.go' 'mdl/'
+ mdl/executor/check_gap_sweep7_odata_test.go |  60 ++++++++++++++++
+ mdl/executor/validate.go                    |   6 ++
+ mdl/executor/validate_odata_publish_gaps.go | 103 ++++++++++++++++++++++++++++
+ 3 files changed, 169 insertions(+)
+```
+
+Six paths in all — the three above plus `CHANGELOG.md`, one `mdl-examples/`
+file and one `.claude/` file. One new pre-flight validator for published OData
+services, and nothing else.
+
+*(Same trap as the `main`-history-rewrite claim in finding 38 and the stale
+`nightly` tag in finding 68: in a shallow clone, every question about
+**ancestry** is unanswerable until `fetch --unshallow`, while every question
+about **content** is exact. Reach for `diff`, not `log`, `show` or
+`merge-base`.)*
+
+### The gate: clean
+
+| stage | result |
+|---|---|
+| `check` | skipped (no scripts given) |
+| `lint` | **0 new**, 451 pre-existing (357 warnings, 94 info) |
+| `mxcheck` | **0 new, 0 pre-existing** |
+| page round trip | pass 1 2/5 unchanged, 3 rewritten · **pass 2 5/5 unchanged, 0 refused** |
+| microflow round trip | **50/50** |
+| tests | **44/44** |
+| `brain check` | OK |
+
+Exit 0. Identical to `b415d6935d` on every row, which is what a one-validator
+delta should look like.
+
+### #3186 is fixed — and repoints rather than drops
+
+[#3186](https://github.com/ako/mxcli/issues/3186) (finding 82's defect: `drop
+module` unpicks the user-role mappings but leaves every demo user naming the
+dropped module's account entity, one `CE1613` each) closed as completed. Re-run
+from the exact repro state in the issue — `git archive 48b1f14`, so the project
+still has `Administration` and its two demo users:
+
+```console
+$ mxcli exec drop.mdl -p Sudoku.mpr
+Removed Administration.Administrator from 1 user role(s)
+Removed Administration.User from 1 user role(s)
+Repointed demo user 'demo_administrator' from Administration.Account to System.User
+Repointed demo user 'demo_user' from Administration.Account to System.User
+Dropped module: Administration (2 entities, 1 associations, 8 microflows, 9 pages, 1 snippets)
+```
+
+`mxcli verify` on the result: **`mxcheck PASSED — 0 new, 0 pre-existing`**. The
+two `CE1613` errors are gone.
+
+This is better than either option the issue asked for. I proposed dropping the
+demo users or refusing the script; the fix **repoints them at `System.User`**,
+the account entity that is always present, in the same output style as the role
+lines directly above it. Both demo users survive and keep their roles:
+
+```console
+$ mxcli -p Sudoku.mpr -c "SHOW DEMO USERS"
+| demo_administrator | Administrator |
+| demo_user          | User          |
+
+(2 demo users)
+```
+
+Worth noting for its own sake: my issue's "Expected" section listed two
+remedies and ranked them, and the fix took neither. A repair that keeps the
+user's data working beats both a deletion and a refusal — the demo users were
+never the thing that was wrong.
+
+`check --references` still passes the script, which is now the correct
+behaviour: there is nothing left to warn about.
+
+### The new OData check, measured against a real MPR
+
+The validator's own comment says each case was measured on **MxBuild 11.16.1**,
+one project per case. This project is on **11.13.0**, and its unit test
+(`wfgCheck`) builds a synthetic in-memory script, so neither establishes that
+the check fires correctly against a real `.mpr` on this Mendix version. The
+Sudoku app publishes no OData at all, so I added a non-persistent entity, a list
+microflow and two keyed entities to a scratch copy and ran the documented matrix
+through `check --references`:
+
+| case | verdict | code |
+|---|---|---|
+| non-persistent entity, `ReadMode: source` | **refused** | `CE6603` |
+| non-persistent entity, `InsertMode: source` | **refused** | `CE6589` |
+| one entity published twice | **refused** | `CE0304` |
+| two entities sharing one exposed set name | **refused** | `CE7036` |
+| an exposed member the entity does not have | **refused** | `CE1613` |
+| keyed persistent entity, inherited + own attribute | passed | — |
+| non-persistent entity, `ReadMode: microflow` | passed | — |
+| an association exposed from one end, both entities published | passed | — |
+
+Five of five refused with exactly the documented code, three of three controls
+clean. No false positives.
+
+Two things the matrix established that the unit test cannot:
+
+**`exec` refuses too, and writes nothing.** The gap is closed at both gates, not
+just at `check`:
+
+```console
+$ mxcli exec bad-nonpersist.mdl -p Sudoku.mpr
+Refusing to execute: 1 unresolved reference(s) above. Nothing was written.
+  Fix them, or re-run with --no-check to apply the script anyway.
+```
+
+**MxBuild 11.13.0 agrees.** Forced through with `--no-check`, the mxcheck stage
+reports the same code the pre-flight predicted, so this closes a real gap on
+this version and not only on the 11.16.1 it was measured against:
+
+```console
+mxcheck  FAILED   1 new, 0 pre-existing
+    [error] CE6603 Sudoku.Published OData service 'Api' / Published entity 'Draft':
+            Action 'Read from database' is not supported, because the entity is non-persistable.
+Result: FAILED (exit 20)
+```
+
+Exit 20 = 16 + 4, the documented `mxcheck` bit from finding 75. Pre-flight and
+build in agreement, in both directions.
+
+### A pre-existing check caught my own bad test
+
+My first attempt at the persistent control published `Sudoku.Cell` with `Row` as
+the key, and it was refused — by a rule that is not part of this change:
+
+```
+✗ publish entity Sudoku.Cell in odata service Sudoku.Api: KEY Row has no unique
+  validation rule, which Mendix requires of a single key attribute on a persistent
+  entity (CE6624 …)                                              [MDL-ODATA09]
+  → Declare the attribute unique — `Row: String(200) unique` in the entity, or
+    `alter entity Sudoku.Cell modify attribute Row unique` for a stored one.
+    Not null or an index does not count.
+```
+
+Correct, and the remedy line names both the create-time and the alter-time
+spelling. The same run caught a second mistake of mine, a `CE1613` for an
+attribute I had guessed rather than looked up (`Move.MoveIndex`; the real one is
+`Seq`). Two invalid test cases rejected before they could be mistaken for tool
+defects — the failure mode finding 79 describes, caught this time by the tool
+rather than by me.
+
+### #3190 is unchanged
+
+[#3190](https://github.com/ako/mxcli/issues/3190) (`layout flows` skips
+`ACT_Refresh`, so its one `MPR008` overlap can never be cleared) still
+reproduces word for word, as expected — nothing in this delta touches flow
+geometry:
+
+```console
+Sudoku.ACT_Refresh: skipped — its ExclusiveMerge has 0 outgoing flows after a rebuild
+  where it has 1, so it does not round-trip through MDL
+0 flows laid out, 50 already laid out, 1 skipped.
+```
+
+`MPR008` still at 1 afterwards. The only open issue filed from this project.
+
+### Verdict
+
+A better mxcli than the previous build, by a narrow and well-chosen margin:
+nothing broke, the one change is a pre-flight check that refuses six build
+errors `check` used to let through, and the fix for #3186 repairs the model
+instead of refusing the script.
+
+---
+
+## 85. Upgrading to Mendix 11.18.0 — and walking straight into the false success the skill warns about
+
+Done on mxcli `d1864d9e19`. The project is now on **11.18.0**, converted by
+`mx convert`, gate clean, app running.
+
+The route there is worth recording in full, because I got it wrong first in
+exactly the way mxcli's own skill predicts, and **every gate I had passed**.
+
+### The skill I did not read
+
+mxcli ships a skill pack called **`upgrade-mendix-version`**
+(`cmd/mxcli/skills/upgrade-mendix-version/SKILL.md`, 221 lines). I never looked:
+I searched `mxcli --help`, grepped the Go source for a writer of
+`_ProductVersion`, found none, and concluded there was no upgrade path. The
+command list and the source were both true and both beside the point — the
+knowledge was in a skill, and the build log prints `skill index: … 92 already
+current` on every run.
+
+Its opening table names what I then did:
+
+| what you do | what you see | what is true |
+|---|---|---|
+| `mxbuild --loose-version-check` | `BUILD SUCCEEDED` | the project is still on the old version |
+| `UPDATE _MetaData SET _ProductVersion` | the project reports the new version, and mxcli agrees | every unit is read against the wrong schema |
+
+I hit the first and correctly rejected it. Then I did the second.
+
+### The wrong route, and why it looked right
+
+Stamp `_MetaData` to the target version, then run `mxcli fix property-sets` to
+fill the units. It is not a stupid idea — `property-sets` really does normalise
+units against the project's Mendix version, and the measurements were real:
+
+| project version | units needing completion |
+|---|---|
+| 11.13.0 (as it was) | 0 of 126 |
+| 11.18.0 (after stamping) | 17 of 126, **526 keys added** |
+
+That gap is genuine. And everything downstream went green: strict MxBuild 11.18
+build, `mx check` 0 findings, lint 451 with 0 new, pages 5/5 on pass 2,
+microflows 50/50, tests 44/44, `brain` OK, app booting on the 11.18 runtime and
+playing with no JavaScript errors. **Seven independent checks, all passing, on a
+project that had not been converted.**
+
+Worse, I destroyed the one signal that would have caught it. The skill's whole
+decision procedure is to compare `_SchemaHash` against a reference from the
+target version — same means "label", different means "a converter must run". I
+**wrote the reference value in by hand** as part of the stamp. After that, my
+hash matched the reference by construction. The check could only ever agree with
+me.
+
+### What `mx convert` does that the stamp did not
+
+`mx convert` sits beside `mxbuild` in the toolset and takes the app **directory**:
+
+```console
+$ mx convert --in-place <app-dir>
+The mpr file version is '11.13.0'.
+Converting the mpr file.
+The project contains 0 errors, 10 warnings and 2 deprecations.
+mx convert finished.
+```
+
+Run against the pre-upgrade commit, it lands on the same `_SchemaHash` my stamp
+had asserted — so the stamp's *value* was right. The difference is in the units,
+and `fix property-sets --dry-run` states it in one line each:
+
+| | units needing completion | **mixed property names** |
+|---|---|---|
+| my stamped + `property-sets` project | 0 | **11** |
+| `mx convert`'s output | 0 | **0** |
+
+Those 11 are not cosmetic. `fix property-sets`' own help says what they cost:
+
+> Mendix's merge and diff engine compares two revisions of an element by its
+> property NAMES and throws when they differ. … every diff, merge and the
+> Version Control panel fail
+
+`property-sets` had reported them honestly both times — *"no value measured on
+Mendix 11.18.0 fills them"*, and it declines to invent a value it has not
+measured, which is the right call for a tool that is guessing. `mx convert` is
+not guessing: it is Mendix's own converter, it knows what 11.18 writes, and it
+filled all eleven. A byte comparison says the same thing more loudly — 98 of 126
+units differ between the two results.
+
+So the stamp route produced a project that **builds, checks, tests and runs**,
+and that would have failed the first time anyone tried to merge a branch of it.
+That is a far worse failure than a red gate, because nothing points at it.
+
+### The upgrade, as actually shipped
+
+```console
+$ mxcli setup mxbuild --version 11.18.0      # and mxruntime
+$ cp -a Sudoku /tmp/probe && mx convert --in-place /tmp/probe   # a copy first
+$ mprhash /tmp/probe/Sudoku.mpr              # equals the reference → converted
+$ mx convert --in-place Sudoku
+```
+
+Converting a copy and checking its hash *before* touching the real project is
+the step that makes this safe rather than lucky — and it only works if the
+reference comes from somewhere other than your own hand.
+
+| check | 11.13.0 | **11.18.0 (converted)** |
+|---|---|---|
+| lint | 451 (357 warnings, 94 info) | **451, 0 new, 0 fixed** |
+| `mx check` | 0 | **0** |
+| page round trip, pass 1 | 2/5 | **3/5** — one more page normalised |
+| page round trip, pass 2 | 5/5 | **5/5** |
+| microflow round trip | 50/50 | **50/50** |
+| MDL tests | 44/44 | **44/44** |
+| `brain check` | OK | **OK** |
+| mixed property names | 11 | **0** |
+| MPR v2 storage | intact | **intact** — `mprcontents/` present, `.mpr` 32 KB |
+
+The app boots on the 11.18.0 runtime, registers with the hub and plays: 81
+cells, a dealt board, no JavaScript errors.
+
+### Two deprecations, visible only with `-d`
+
+The skill says to run `mx check -d`, because deprecations are hidden without it.
+Ours:
+
+```
+[deprecation] [CW0700] The old string behavior is deprecated and will be removed
+              in Mendix 12. … at Runtime settings
+[deprecation] [CW2512] Java versions below 25 are deprecated for deployment.
+```
+
+`CW0700` is the one the skill calls out as a Mendix 12 blocker, cleared with
+`alter settings webui (EnableNewStringBehavior: true);`. It changes null
+handling, so it is a behaviour change rather than a tidy-up, and it was left
+open deliberately rather than folded into an upgrade commit.
+
+**Cleared since, in its own commit.** Every `''` comparison in this app is on a
+local string variable declared or assigned `''` — never on a nullable attribute
+— so the semantics it changes are not ones this model depends on. Applied, the
+44 microflow tests still pass, the gate is clean, and the solved-game screenshot
+renders its string-typed labels (`DateLabel`, `Message`, `ElapsedLabel`) exactly
+as before rather than blank, which is the failure mode worth checking for. One
+deprecation remains, `CW2512` (Java below 25), which is the environment's rather
+than the model's.
+
+### What this is really a finding about
+
+Not about mxcli, which was right at every step: `property-sets` reported the 11
+names it could not fill instead of guessing, `verify` refused to compare an
+mxcheck baseline across Mendix versions (exit 2, "could not run"), and the skill
+had the whole procedure written down including the exact trap. The finding is
+that **a green gate is evidence about what the gate measures and nothing else**,
+and that when a tool ships knowledge in a form you did not think to look at, the
+absence of a command proves nothing. Finding 83's lesson — that my own bad test
+cases are the likeliest explanation for a surprising result — has a sibling
+here: my own bad *procedure* is the likeliest explanation for a suspiciously
+easy success.
+
+---
+
+## 86. Removing `MyFirstModule`: `drop module` drops valid user roles, and the gate passed on a build it had not run
+
+The 10 `A11Y001` warnings finding 85's lint refresh added were all on
+`MyFirstModule.Home_Web` — the default starter page `mxcli new` leaves behind,
+which the Marketplace cleanup of finding 82 did not touch. Removing the module
+clears them. It also found a defect that is the sharpest one this project has
+produced, because the broken model passes `mx check`.
+
+### The cascade
+
+`MyFirstModule` is genuinely unreferenced — `mxcli refs` reports nothing points
+at it, navigation's home page is `Sudoku.Home`, and `check --references` passes
+the drop script. Running it:
+
+```console
+$ mxcli exec drop.mdl -p Sudoku.mpr
+Dropped invalid user role: Administrator
+Dropped invalid user role: User
+Dropped module: MyFirstModule (1 microflows, 1 pages)
+```
+
+The project's two user roles are gone — and they were not invalid. Before the
+drop:
+
+```
+Administrator  ModuleRoles: (System.Administrator, MyFirstModule.User), ManageAllRoles
+User           ModuleRoles: (System.User, MyFirstModule.User)
+```
+
+Each keeps a `System` role after `MyFirstModule.User` is removed. `drop module`
+dropped them anyway, which took the **admin user role's target** with it:
+`describe app security` still reported `Admin User Role: Administrator` with
+`User Roles: 0`.
+
+**Unmapping first does not help.** Running
+`alter user role … drop module roles (MyFirstModule.User)` *before* the drop, so
+each role held only its `System` role, still produced both
+`Dropped invalid user role:` lines. So a project module role is what counts as
+valid, and `System` roles do not.
+
+### What the broken model does
+
+| check | verdict |
+|---|---|
+| `mxcli check --references` on the drop script | **passes** |
+| `mxcli lint` | **0 new** |
+| `mx check` / the `mxcheck` stage | **0 errors, 0 new** |
+| `mxbuild --target=deploy` | **BUILD SUCCEEDED** |
+| `mxcli run --local` / `test --local` (the `--serve` path) | **crashes** |
+
+The crash is unhandled, with no model diagnostic at all:
+
+```
+ERROR: System.NullReferenceException: Object reference not set to an instance of an object.
+   at Mendix.Modeler.Deployment.CoreMetadataWriter.WriteMetadataProperties(IProject project,
+      JsonWriter writer, Boolean isLocalDeployment) in …CoreMetadataWriter.cs:line 51
+   at Mendix.Modeler.Deployment.MetadataFileGenerator.GenerateMetadataFile(…)
+```
+
+That `isLocalDeployment` parameter is why `--target=deploy` survives and the
+local path does not: only the local branch writes the property that is null.
+
+**mxcli already knows this failure.** Its own `manage-security` skill documents
+it, one level up:
+
+> Its user role. `drop user role` **refuses** the administrator's role (a
+> dangling one passes mx check and crashes every build), so move it before
+> dropping the template role.
+
+So the guard exists on `drop user role`. `drop module`'s cascade reaches the
+same end state without passing through it.
+
+### The removal that works
+
+Give both user roles a module role from a module that is staying, and the
+cascade has nothing to call invalid. `Sudoku.User` already existed:
+
+```console
+Added module roles Sudoku.User to user role Administrator
+Added module roles Sudoku.User to user role User
+Removed MyFirstModule.User from 2 user role(s)
+Dropped module: MyFirstModule (1 microflows, 1 pages)
+```
+
+Both roles survive **with their original identities**, which matters: recreating
+them afterwards by name also builds under `--target=deploy`, and still crashed
+the local build. A role recreated by name is a different role.
+
+Result: gate clean, 16 lint findings resolved, `mx check` 0, app boots and plays.
+
+### The gate lied once, and it is worth knowing why
+
+Between the broken drop and the fix, one `scripts/verify.sh` run reported
+`tests 44/44` and `== verify: clean` on a model whose build was broken. The test
+stage had reused a warm `deployment/`; the build it reported on was the previous
+one. Deleting `deployment/` and re-running turned the same model red.
+
+This is the finding-85 shape again, one layer down. There, seven checks passed
+on an unconverted project; here, a green test line attested to a build that was
+never run. **A check that can reuse a previous result is not measuring the
+current state unless it is made to.** The property-sets stage added in finding 85
+is immune — it reads the model — but the test and round-trip stages are not, and
+a cold `deployment/` is the only thing that makes them honest.
+
+### Worth filing
+
+`drop module` should refuse, or repair, rather than cascade — the same shape as
+[#3186](https://github.com/ako/mxcli/issues/3186), where `drop module` left demo
+users pointing at a dropped entity and the fix was to repoint them. Here it
+should keep a user role that still holds any module role, and in any case never
+drop the role app security names as the administrator's, which `drop user role`
+already refuses to do.
+
+---
+
+## 87. `main @ 1eb4a5936c`: #3211 fixed, testflows work end to end, and one residue in the brand-new flow sweep
+
+Build under test: **`main` at `1eb4a5936c`** (2026-12-21). The span since finding
+84's `d1864d9e19` is much larger than the last few — **172 files, ~6,000
+insertions**, against the six-path delta of the previous pass.
+
+### The gate: clean
+
+| stage | result |
+|---|---|
+| `lint` | **0 new**, 386 pre-existing (291 warnings, 95 info) |
+| `mxcheck` | **0 new, 0 pre-existing** |
+| page round trip | pass 1 2/4 · **pass 2 4/4** |
+| microflow round trip | **50/50** |
+| tests | **44/44** |
+| `brain check` | OK |
+| property sets | **0 incomplete, 0 mixed** |
+
+Exit 0. Notable because this release changes how app-module elements are stored
+on 11.18 (export level `API` rather than `Hidden`, ako/mxcli#3222) — a storage
+change across every element of the `Sudoku` module, and the round trips did not
+move.
+
+### #3211 is fixed
+
+[#3211](https://github.com/ako/mxcli/issues/3211) — finding 86's defect, where
+`drop module` deleted user roles that still held valid module roles, took the
+administrator's role with them, and left a model that passed `mx check` and
+crashed every local build — closed as completed, triaged `class:urgent`.
+
+Re-run from the exact pre-removal commit (`git archive 7d7eb27`), with **no
+workaround**, where the old build printed `Dropped invalid user role:` twice:
+
+```console
+$ mxcli exec drop.mdl -p Sudoku.mpr
+Removed MyFirstModule.User from 2 user role(s)
+Dropped module: MyFirstModule (1 microflows, 1 pages)
+```
+
+Both roles survive, `Admin User Role: Administrator` resolves against
+`User Roles: 2`, the deploy build succeeds, and `test --local` — the build that
+used to die with the `NullReferenceException` — reports **44/44**.
+
+The fix also went further than the report asked: under Prototype or Production
+security a user role left holding only `System` roles is `CE0157`, so the
+statement now warns which roles need a module role and how to add one. The
+workaround committed in finding 86 (mapping both roles to `Sudoku.User` before
+the drop) is no longer needed, and is kept because it is what that warning would
+ask for anyway.
+
+`drop module` also now takes the module out of the theme module order
+(ako/mxcli#3215). Checked here: no stale `myfirstmodule` entry survived
+yesterday's drop, and nothing in the stored units mentions it.
+
+### The new flow checks: 13 of 14, and one that does not hold
+
+Four more build errors `check` used to let through (ako/mxcli#1258). Run against
+a real `.mpr` rather than the synthetic fixtures, with the documented controls:
+
+| case | verdict | codes |
+|---|---|---|
+| `synchronize` an Integer / a String | **refused** | `CE6789`, `MDL118` |
+| `log` node an Integer / a Decimal | **refused** | `CE0117`, `MDL132` |
+| Java object parameter given a list | **refused** | `CE0117`, `MDL130` |
+| Java list parameter given an object | **refused** | `CE0117`, `MDL130` |
+| a snippet that calls itself | **refused** | `CE0534`, `MDL133` |
+| **two snippets that call each other** | **passes** | **—** |
+| `synchronize` an object / a list | passed | — |
+| `log` node a String / `toString($N)` | passed | — |
+| Java object↔object, list↔list | passed | — |
+
+Six of seven reported cases refused with exactly the documented code, all six
+controls clean.
+
+**The mutual cycle depends on where the loop closes.** Written as one script —
+create B, create A calling B, alter B to call A — it is caught:
+
+```console
+$ mxcli check cycle-onescript.mdl -p Sudoku.mpr --references
+CE0534, MDL133
+```
+
+Written the way anyone would actually hit it — the two snippets already in the
+project, and a script that adds the call closing the loop — it is not:
+
+```console
+$ mxcli check bad-snip-cycle.mdl -p Sudoku.mpr --references
+Check passed!
+
+$ mxcli exec bad-snip-cycle.mdl -p Sudoku.mpr
+Altered snippet Sudoku.SnipB
+
+$ mx check Sudoku.mpr
+[error] [CE0534] "A cycle was found: Sudoku.SnipA > Sudoku.SnipB > Sudoku.SnipA." at Snippet call 'sb'
+[error] [CE0534] "A cycle was found: Sudoku.SnipB > Sudoku.SnipA > Sudoku.SnipB." at Snippet call 'sa'
+The app contains: 2 errors.
+```
+
+So `MDL133` walks the script's own snippets and not the project's. The
+self-call case passes because the loop is one statement long and closes inside
+the script either way. This is the same shape as finding 71 (`check --references`
+missing the *target* of a statement) and finding 79 (`MDL108` seeing a member
+but not a document): the rule is right, its reach stops at the script boundary.
+Filed as [#3242](https://github.com/ako/mxcli/issues/3242).
+
+### Testflows: the first 11.18-only feature this project could use
+
+Finding 65 recorded a fix this project could not exercise, "because it is on
+11.13.0". That stopped being true yesterday. Mendix 11.18 adds native testflows,
+and this release both writes them in MDL and runs them.
+
+Written as MDL and applied clean (`check` passed, `mx check` 0 errors):
+
+```console
+$ mxcli test --testflows --list -p Sudoku.mpr
+Sudoku.TF_DealValid
+1 testflow(s)
+
+$ mxcli test --testflows -p Sudoku.mpr
+Running 1 testflow(s) through /dev/tests_run...
+  PASS  Sudoku.TF_DealValid (626ms)
+Total: 1  Passed: 1  Failed: 0  Skipped: 0  Time: 626ms
+```
+
+A test runner that cannot fail is worth nothing, so the negative control
+matters more than the pass. A deliberately wrong assertion:
+
+```console
+  PASS  Sudoku.TF_DealValid (557ms)
+  FAIL  Sudoku.TF_MustFail (240ms)
+         negative control: verdict was OK
+Total: 2  Passed: 1  Failed: 1
+Some tests failed.      (exit 1)
+```
+
+The `FailureMessage` template is rendered with its `{1}` filled, and the run
+exits non-zero. Both halves work.
+
+Worth knowing: `assert` is refused outside a testflow (`MDL-ASSERT01`, where
+mxbuild reports `CE0009`), the testflow takes no parameters and returns nothing,
+and the call form is `call microflow Module.Name(...)` — my first attempt
+dropped the `microflow` keyword and was a syntax error, which `mxcli syntax
+testflow` answered in one command.
+
+This project keeps its 44 `.test.mdl` tests as the gate. Testflows are the
+Mendix-native form and run through the runtime's own `/dev/tests_run`, so they
+are worth considering as the record a Studio Pro user would recognise — a
+decision for its own commit, not this one.
+
+---
+
+## 88. The jigsaw deal had no test because the model forgot its own regions — and a lint rule that had stopped speaking
+
+Three cleanups that came out of adding the testflows in finding 87, on
+`main @ 200e3cf11c`.
+
+### A test that could not be written, and why that was the finding
+
+Writing `TF_DealJigsawValid` produced a failure — `dealt jigsaw board is
+invalid: unit 1` — and the failure was mine, not the app's. `TST_DealValid`
+called `SUB_ValidateGrid` with `Regions = ''`, which means *the nine classic
+3x3 boxes*, so a Jigsaw board was judged under the wrong rule set and failed on
+its first irregular region. That is why `sudoku.test.mdl` had only ever passed
+`Classic` and `Diagonal` to it.
+
+The interesting part is **why the helper hardcoded `''`**: it had nothing else
+to pass. `ACT_DealGame` generates the nine irregular regions, uses them to
+repair the puzzle to solvability, writes their *edges* into each `Cell`'s
+`CellClass` so the page can draw the borders — and then drops the map. Nothing
+stored which regions a board was dealt under.
+
+So the gap was not a missing test. It was that **a stored Jigsaw game could be
+drawn but not re-checked**: `Variant` says a board is a Jigsaw, and nothing
+said which nine regions it is. No test could have been written against the
+model as it stood, and a region index written to the wrong `Cell` would have
+gone unnoticed by every check this project has.
+
+Three ways out were available, and the choice is worth recording:
+
+| option | why not / why |
+|---|---|
+| Derive the map from `CellClass` | It stores region *edges* (`sd-br`, `sd-bb`), not region ids. Recovering the map means a flood fill in MDL — a second implementation of the region logic, and its own source of wrong answers |
+| Validate rows and columns only for Jigsaw | `SUB_ValidateGrid` always checks boxes when `Regions` is `''`; skipping them needs a third mode, and the result would assert less than the other variants do |
+| **Persist the map** | One `string(81)` on `Game`, assigned from the value the deal already computes |
+
+`Game.RegionMap` it is: `''` for every variant but Jigsaw, which is exactly
+what `SUB_ValidateGrid` already reads as "the 3x3 boxes", so Classic and
+Diagonal are unaffected and the helper's call site needed one word changed.
+
+**It is honest to say this is state the runtime does not need.** Play-time
+conflict detection compares a square's `Value` with its own `SolutionValue`,
+never with its peers, so nothing at play time consults regions. What it buys is
+that the board is self-describing after the deal — which is what made the test
+possible, and what would make any later audit of a stored game possible.
+
+Covered on both surfaces now: `TF_DealJigsawValid` and a 45th `.test.mdl`
+assertion. Both pass, and the proof they are not passing vacuously is that the
+same assertion **failed** before `RegionMap` existed.
+
+### `CUSTOM002` had stopped saying anything
+
+The project's prefix rule shipped with a line-of-business app's prefixes
+(`ACT_`, `SUB_`, `DS_`, `VAL_`, `SCH_`, `IVK_`, `OCH_`) and reported **23
+findings**, every one of them deliberate naming: 13 `TST_` test helpers, 9
+`TF_` testflows, 1 `NF_` nanoflow. A rule whose every finding is accepted is a
+rule nobody reads.
+
+The fix is the one the rule's own header asks for — set the option in
+`.claude/lint-config.yaml` rather than editing the rule file, because *"an
+edited copy of this file is kept, and no longer receives mxcli's updates to the
+rule"*. Editing it would have frozen it exactly the way the stale rules below
+were frozen.
+
+23 findings to 0, and the rule still fires: a microflow named
+`BadlyNamedFlow` is reported, now listing all ten prefixes. That negative
+control is the whole point — a config change that takes a count to zero has
+silenced a rule unless you can show it still speaks.
+
+### `verify` declined a third time
+
+Re-running the gate after the config change:
+
+```console
+  lint     ERROR    the lint configuration differs from the one the baseline was
+                    recorded under. Re-record with --update-baseline if the change
+                    is intended
+Result: could not run (exit 2)
+```
+
+That is the third distinct thing `verify` has refused to compare across rather
+than comparing anyway: a Mendix version change (finding 85), new `mx check`
+errors without `--accept-errors` (finding 75), and now a lint configuration
+change. Exit 2, "could not run", not a failure verdict. Each time it has been
+right, and each time it cost one command to resolve.
+
+### The bundled rules were a day stale
+
+The eight testflows drew 8 `QUAL004` "unreferenced" findings, which the current
+rule does not report for a testflow — the test runner starts it, as the 11.18
+catalog release note says. The project's bundled copy was **one day old** and
+did not know that. `mxcli init --sync-skills` refreshed three rules
+(`orphaned_elements.star`, `mccabe_complexity.star`, `example_microflow.star`)
+and the findings vanished.
+
+Nothing had said the rules were behind. This is the second instance in two
+days of the problem [#3212](https://github.com/ako/mxcli/issues/3212) describes,
+and the more pointed one: the first was a project that had never synced, this
+was a project synced the previous day, where a new feature's own lint exemption
+was already missing. Added to the issue.
+
+### Numbers
+
+| | before | after |
+|---|---|---|
+| `.test.mdl` assertions | 44 | **45** |
+| testflows | 8 | **9** |
+| lint baseline | 388 | **366** |
+| `CUSTOM002` | 23 | **0**, rule still fires |
+| validates a dealt Jigsaw board | nothing | two surfaces |
+
+Gate clean, app boots and plays.
+
+---
+
+## 89. `main @ 59d32965e1` + PR 3270 + PR 3271: eleven new refusals, and a widget bug that silently hid half the palette
+
+Built from `main` at **`59d32965e1`** with **[#3270](https://github.com/ako/mxcli/pull/3270)** and
+**[#3271](https://github.com/ako/mxcli/pull/3271)** merged on top.
+
+**Both PRs conflict with `main` today**, on documentation only — `CHANGELOG.md`
+in both, and `mdl-examples/check-gap/README.md` in 3270. No code conflicts;
+resolved by keeping both sides. Worth knowing before either is merged.
+
+### The gate: clean
+
+lint **0 new, 366 pre-existing**; `mxcheck` 0 new, 0 pre-existing; pages 4/4 on
+pass 2; microflows 50/50; tests 45/45; testflows 9/9; `brain` OK; property sets
+0 incomplete, 0 mixed. Exit 0.
+
+### #3270 — four flow-structure rules, 11 of 11
+
+The sweep-9 structure batch: `break`/`continue` outside a loop (`MDL134`),
+`call nanoflow` in a microflow (`MDL135`), and an association retrieve starting
+from a *list* (`MDL136`). Run against a real `.mpr` with the project's own
+entities and nanoflow, rather than the unit fixtures:
+
+| case | verdict | rules |
+|---|---|---|
+| `break` in a microflow / in an `if` outside a loop / in a nanoflow | **refused** | `CE0025`, `MDL134` |
+| `continue` in a microflow / in a nanoflow `if` | **refused** | `CE0048`, `MDL134` |
+| `call nanoflow` in a microflow, bare and inside a loop | **refused** | `CE0009`, `MDL135` |
+| association retrieve from a list parameter / a database list / a created list / in a nanoflow | **refused** | `CE0019`, `MDL136` |
+| `break` inside an `if` inside a loop | passed | — |
+| `continue` inside a `while` | passed | — |
+| `call nanoflow` inside a nanoflow | passed | — |
+| association retrieve from an object parameter / from a `first` retrieve | passed | — |
+
+**11 of 11 reported cases refused, 5 of 5 controls clean.**
+
+My first run had the nanoflow control failing, and it was my script: the
+project's `NF_ToggleNotes` takes a `$Game` parameter and I called it with `()`.
+The refusal was `CE0115` — a pre-existing check, not the new rule — and its
+message said exactly what to write:
+
+```
+call nanoflow Sudoku.NF_ToggleNotes has no argument for parameter 'Game' — every
+parameter needs one; mxbuild reports CE0115 … Write `call nanoflow Sudoku.NF_ToggleNotes(Game = …)`
+```
+
+Re-run with the argument, the control passes and `MDL135` stays silent for
+nanoflow-to-nanoflow. Fourth time in this engagement that a surprising result
+was my own test (findings 83, 85, 87); the tool caught it each time.
+
+### #3271 — the widget bug was worse than "a definition is rejected"
+
+The report is that with the Marketplace Document Viewer installed, most
+pluggable widgets are reported as "not a widget in this project". The cause is
+a loader that *stops* at the definition it cannot read, so everything after it
+is never loaded.
+
+Measured on a copy of this project with Document Viewer (240853) installed, the
+same project read by two binaries:
+
+| | `mxcli widget list` |
+|---|---|
+| `main @ 59d32965e1` | **Total: 20 definitions** |
+| `main` + #3271 | **Total: 43 definitions** |
+
+**23 definitions silently absent**, including `fieldset`, `maps`, `linechart`,
+`piechart`, `timeseries`, `heatmap`, `htmlelement`, `languageselector`,
+`popupmenu`, `slider`, `starrating`, `switch`, `tooltip`, `treenode` and
+`videoplayer` — and `documentviewer` itself.
+
+Nothing warns. `lint` reports **0** `MDL-WIDGET25` findings on either binary,
+because the rule fires on a page that *uses* a missing widget, not on the
+absence. The palette just gets quietly shorter.
+
+The failure arrives when you write a page. A three-line page using `fieldset`,
+a widget this project has had installed all along:
+
+```console
+$ mxcli check usefieldset.mdl -p Sudoku.mpr --references      # main
+✗ page Sudoku.TestFieldsetPage: `fieldset` is not a widget in this project  [MDL-WIDGET25]
+
+$ mxcli check usefieldset.mdl -p Sudoku.mpr --references      # main + #3271
+Check passed!
+```
+
+That is the shape worth recording: **one unreadable definition file took out 23
+unrelated widgets**, and the only symptom was a correct-looking refusal of a
+valid script, naming a widget that is installed and whose `.mpk` is sitting in
+`widgets/`. An agent told "`fieldset` is not a widget in this project" has no
+reason to suspect the Document Viewer.
+
+This project does not have Document Viewer installed, so it was never affected
+— but it would have been the moment anyone added it, and the 23 it hides
+include widgets these pages already use.
+
+### What #3271 fixes, and the one thing it does not — [#3272](https://github.com/ako/mxcli/issues/3272)
+
+Both halves of the old failure are closed by the PR. Its change 2 skips a
+definition it cannot read instead of stopping, and the skip is announced:
+
+```console
+$ mxcli widget list -p Sudoku.mpr          # with a deliberately broken def.json
+warning: loading user widget definitions: project widgets: failed to parse
+  .mxcli/widgets/zzz-broken.def.json: invalid character 'n' looking for beginning of object key string
+...
+Total: 43 definitions
+```
+
+So the cascade and the silence are both gone, and there was no issue left to
+file about the blast radius itself — [#3263](https://github.com/ako/mxcli/issues/3263)
+already covers the bug and the PR already covers the cure. The measurement went
+on the PR as verification instead.
+
+What survives is the **wording**, and reading the source made the case sharper
+than the symptom did. `mdl/executor/validate_widget_kind.go` has two branches
+and they disagree. The explicit-id branch checks whether the package is
+installed before reporting:
+
+```go
+if _, known := registry.GetByWidgetID(id); !known && !packageInstalledFor(registry, id) {
+```
+
+The bare-type branch has no such guard, so
+`pluggablewidget 'com.mendix.widget.web.fieldset.FieldSet'` stays quiet while
+`fieldset` — the same widget, written the way anyone writes it — is reported as
+not being a widget in the project. The distinction mxcli needs is already made
+one branch away.
+
+**And the remedy the message suggests was itself broken by the same bug.**
+`MDL-WIDGET25` says to run `mxcli widget init`; on the affected project, that
+reported something plainly false:
+
+```console
+$ mxcli widget init -p Sudoku.mpr          # main
+No .mpk files found in widgets/ directory.
+
+$ ls widgets/ | wc -l
+34
+```
+
+On `main` + #3271 the same command prints `Generated 43 widget docs`. So the
+trigger is fixed — but a definition can still be refused (#3271's own "Not
+covered" names the association-without-datasource case), and when it is, the
+error still says the widget is not in the project while a warning from a
+different command says a definition was refused, with nothing joining them.
+
+Filed as [#3272](https://github.com/ako/mxcli/issues/3272), scoped to that: let
+the registry remember what it refused, so the message can name the cause rather
+than the symptom.
+
+*Worth noting how close this came to being a duplicate.* The instinct after
+measuring a 23-widget blast radius was to file it. Reading the PR body first —
+change 2, which the summary line does not mention — showed it was already
+fixed, and the only durable finding was one I had not looked at yet.
+
+### Verdict
+
+Both PRs do what they say. #3270 adds eleven refusals with no false positives
+across five controls; #3271 fixes a bug whose blast radius is much larger than
+its one-line cause, and the before/after is 20 definitions against 43 on the
+same project. One diagnostic gap outlives it, filed as
+[#3272](https://github.com/ako/mxcli/issues/3272).
 
 ---
 
