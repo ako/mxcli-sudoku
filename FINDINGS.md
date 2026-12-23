@@ -3138,7 +3138,7 @@ what caught #51, then its fix trading one failure for another in #52, and then
 | 87 — the flow check sweep: `synchronize`, `log` node, Java action, snippet cycle | — | — | **new**, 6 of 7 refused; the cross-script snippet cycle is missed ([#3242](https://github.com/ako/mxcli/issues/3242)) | holds; the cross-script snippet cycle still open ([#3242](https://github.com/ako/mxcli/issues/3242)) |
 | 87 — Mendix 11.18 testflows (`create testflow`, `assert`, `test --testflows`) | — | — | **new**, pass and fail both verified end to end | **9 testflows**, in the gate (#87, #88) |
 | 89 — PR 3270: `break`/`continue` outside a loop, `call nanoflow` in a microflow, retrieve from a list | — | — | — | **new**, 11 of 11 refused (`MDL134`/`135`/`136`), 5 of 5 controls pass |
-| 89 — PR 3271: one unreadable widget definition hides the rest | — | — | — | **new**, 20 → **43** definitions; `fieldset` went from refused to accepted |
+| 89 — PR 3271: one unreadable widget definition hides the rest | — | — | — | **new**, 20 → **43** definitions; `fieldset` went from refused to accepted. Cascade and silence both fixed; the `MDL-WIDGET25` wording filed as [#3272](https://github.com/ako/mxcli/issues/3272) |
 
 `7a4723039` carries 62 non-merge commits over `beebe0e03`. The gate is
 **identical on every row**, and this pass went looking for why rather than
@@ -8209,12 +8209,73 @@ This project does not have Document Viewer installed, so it was never affected
 — but it would have been the moment anyone added it, and the 23 it hides
 include widgets these pages already use.
 
+### What #3271 fixes, and the one thing it does not — [#3272](https://github.com/ako/mxcli/issues/3272)
+
+Both halves of the old failure are closed by the PR. Its change 2 skips a
+definition it cannot read instead of stopping, and the skip is announced:
+
+```console
+$ mxcli widget list -p Sudoku.mpr          # with a deliberately broken def.json
+warning: loading user widget definitions: project widgets: failed to parse
+  .mxcli/widgets/zzz-broken.def.json: invalid character 'n' looking for beginning of object key string
+...
+Total: 43 definitions
+```
+
+So the cascade and the silence are both gone, and there was no issue left to
+file about the blast radius itself — [#3263](https://github.com/ako/mxcli/issues/3263)
+already covers the bug and the PR already covers the cure. The measurement went
+on the PR as verification instead.
+
+What survives is the **wording**, and reading the source made the case sharper
+than the symptom did. `mdl/executor/validate_widget_kind.go` has two branches
+and they disagree. The explicit-id branch checks whether the package is
+installed before reporting:
+
+```go
+if _, known := registry.GetByWidgetID(id); !known && !packageInstalledFor(registry, id) {
+```
+
+The bare-type branch has no such guard, so
+`pluggablewidget 'com.mendix.widget.web.fieldset.FieldSet'` stays quiet while
+`fieldset` — the same widget, written the way anyone writes it — is reported as
+not being a widget in the project. The distinction mxcli needs is already made
+one branch away.
+
+**And the remedy the message suggests was itself broken by the same bug.**
+`MDL-WIDGET25` says to run `mxcli widget init`; on the affected project, that
+reported something plainly false:
+
+```console
+$ mxcli widget init -p Sudoku.mpr          # main
+No .mpk files found in widgets/ directory.
+
+$ ls widgets/ | wc -l
+34
+```
+
+On `main` + #3271 the same command prints `Generated 43 widget docs`. So the
+trigger is fixed — but a definition can still be refused (#3271's own "Not
+covered" names the association-without-datasource case), and when it is, the
+error still says the widget is not in the project while a warning from a
+different command says a definition was refused, with nothing joining them.
+
+Filed as [#3272](https://github.com/ako/mxcli/issues/3272), scoped to that: let
+the registry remember what it refused, so the message can name the cause rather
+than the symptom.
+
+*Worth noting how close this came to being a duplicate.* The instinct after
+measuring a 23-widget blast radius was to file it. Reading the PR body first —
+change 2, which the summary line does not mention — showed it was already
+fixed, and the only durable finding was one I had not looked at yet.
+
 ### Verdict
 
 Both PRs do what they say. #3270 adds eleven refusals with no false positives
 across five controls; #3271 fixes a bug whose blast radius is much larger than
 its one-line cause, and the before/after is 20 definitions against 43 on the
-same project.
+same project. One diagnostic gap outlives it, filed as
+[#3272](https://github.com/ako/mxcli/issues/3272).
 
 ---
 
