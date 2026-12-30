@@ -1,0 +1,131 @@
+mdl 1;
+-- =====================================================================
+-- Sudoku — native Mendix testflows (11.18+)
+-- =====================================================================
+-- Run against a booted app with the runtime's own test endpoint:
+--
+--   mxcli test --testflows -p "$PWD/Sudoku.mpr"
+--   mxcli test --testflows --list -p "$PWD/Sudoku.mpr"
+--
+-- These are NOT a replacement for sudoku.test.mdl. That suite is the gate:
+-- 44 assertions, and the one that fails first when the engine regresses.
+-- These are the same invariants in the form Mendix itself understands — a
+-- Microflows$Testflow document, visible and runnable in Studio Pro, run
+-- headless through /dev/tests_run rather than through mxcli's assertion
+-- runner. A Studio Pro user who never touches MDL can open and run them.
+--
+-- They deliberately reuse the TST_ helpers in 09-test-helpers.mdl rather
+-- than restating their logic. The helpers exist because the interesting
+-- behaviour lives in side effects on Game and Cell rows (see that file's
+-- header); a testflow that reimplemented the checks would be asserting on
+-- its own copy of the rules instead of on the app's.
+--
+-- Every board here is generated randomly and unseeded, so each assertion is
+-- a property that must hold for every deal, not fixed expected output. Each
+-- FailureMessage carries the helper's own verdict, so a failure names the
+-- rule that broke rather than just reporting 'false'.
+-- =====================================================================
+
+/**
+ * The four generators, one testflow each.
+ *
+ * Each helper generates a fresh grid and walks the rule set that variant is
+ * played under, returning 'OK' or the first violation it finds. Splitting
+ * them gives four named results in the run output instead of one, so a
+ * regression in (say) the jigsaw region walk is visible without reading a
+ * message.
+ */
+create or modify testflow "Sudoku"."TF_GenClassicValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_GenClassicValid" ();
+  assert $Verdict = 'OK' (FailureMessage: 'classic generator broke a rule: {1}' with ({1} = $Verdict));
+end;
+
+create or modify testflow "Sudoku"."TF_GenDiagonalValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_GenDiagonalValid" ();
+  assert $Verdict = 'OK' (FailureMessage: 'diagonal generator broke a rule: {1}' with ({1} = $Verdict));
+end;
+
+create or modify testflow "Sudoku"."TF_GenJigsawValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_GenJigsawValid" ();
+  assert $Verdict = 'OK' (FailureMessage: 'jigsaw generator broke a rule: {1}' with ({1} = $Verdict));
+end;
+
+create or modify testflow "Sudoku"."TF_GenMixValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_GenMixValid" ();
+  assert $Verdict = 'OK' (FailureMessage: 'mix generator broke a rule: {1}' with ({1} = $Verdict));
+end;
+
+/**
+ * Dealing a real board, which is the step the generators do not cover: it
+ * turns a generated grid into 81 Cell rows, and an off-by-one in the
+ * row/column arithmetic there would leave every generator test passing.
+ *
+ * Jigsaw is here because it is the variant whose regions are irregular, so
+ * it is the one where a region index written to the wrong Cell would go
+ * unnoticed -- TST_GenJigsawValid covers the generator, not the deal.
+ *
+ * It took a model change to become testable. TST_DealValid validated every
+ * board under the 3x3 boxes, so a Jigsaw failed on its first irregular
+ * region ('unit 1'): a correct verdict about the wrong rule set. The deal
+ * computed the region map and dropped it, so nothing could recover which
+ * regions a stored board had. Game.RegionMap now keeps it.
+ */
+create or modify testflow "Sudoku"."TF_DealClassicValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_DealValid" (Variant = "Sudoku"."Variant"."Classic");
+  assert $Verdict = 'OK' (FailureMessage: 'dealt classic board is invalid: {1}' with ({1} = $Verdict));
+end;
+
+create or modify testflow "Sudoku"."TF_DealDiagonalValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_DealValid" (Variant = "Sudoku"."Variant"."Diagonal");
+  assert $Verdict = 'OK' (FailureMessage: 'dealt diagonal board is invalid: {1}' with ({1} = $Verdict));
+end;
+
+create or modify testflow "Sudoku"."TF_DealJigsawValid"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_DealValid" (Variant = "Sudoku"."Variant"."Jigsaw");
+  assert $Verdict = 'OK' (FailureMessage: 'dealt jigsaw board is invalid: {1}' with ({1} = $Verdict));
+end;
+
+/**
+ * The property the "exactly one solution" claim rests on: the puzzle left
+ * after squares are removed must still solve back to the solution it came
+ * from. A repair pass that returned its input unchanged once passed the
+ * whole suite, because the only test on it checked the length.
+ */
+create or modify testflow "Sudoku"."TF_RepairSolvesBack"
+folder 'Test'
+begin
+  $Verdict = call microflow "Sudoku"."TST_RepairSolvesBack" ();
+  assert $Verdict = 'OK' (FailureMessage: 'repaired puzzle does not solve back: {1}' with ({1} = $Verdict));
+end;
+
+/**
+ * One testflow that asserts on an expression rather than a helper's verdict,
+ * so the file carries both shapes.
+ *
+ * The seed grid is shuffled before squares are removed, and it must stay a
+ * complete valid solution: 81 characters, with no '0' left anywhere in it.
+ * find() returns -1 when the needle is absent, which is what the second
+ * assertion reads. Two assertions in one testflow run in order and the
+ * first failure ends it.
+ */
+create or modify testflow "Sudoku"."TF_ShuffleSolutionComplete"
+folder 'Test'
+begin
+  $Grid = call microflow "Sudoku"."SUB_ShuffleSolution" ();
+  assert length($Grid) = 81 (FailureMessage: 'shuffled solution is {1} characters, expected 81' with ({1} = toString(length($Grid))));
+  assert find($Grid, '0') < 0 (FailureMessage: 'shuffled solution still has an empty square at index {1}' with ({1} = toString(find($Grid, '0'))));
+end;

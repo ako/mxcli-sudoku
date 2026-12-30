@@ -309,6 +309,41 @@ mxcli verify -p Sudoku.mpr --update-baseline     # then commit Sudoku/verify-bas
 It refuses to absorb new `mx check` errors unless you also pass `--accept-errors`,
 so a baseline cannot quietly bless a broken model.
 
+## Never write to the `.mpr` directly
+
+**The `.mpr` is SQLite, and that is not an invitation.** Every change to the
+model goes through `mxcli` or Mendix's own `mx` toolset. If neither can make the
+change, it is not a supported change — stop and ask, rather than reaching for
+`UPDATE`.
+
+This rule exists because breaking it cost a day. The project's 11.13 → 11.18
+upgrade was first done by stamping `_ProductVersion`, `_BuildVersion` and
+`_SchemaHash` into `_MetaData` by hand and letting `mxcli fix property-sets`
+fill the gaps. It passed **every** check this project has — strict MxBuild
+build, `mx check` 0 errors, lint 0 new, both round trips, all 44 tests, and the
+app booting and playing — while leaving 11 mixed property names that would have
+broken the first merge anyone attempted. `mx convert`, the real converter,
+leaves 0. See FINDINGS.md #85.
+
+The raw write did a second, quieter damage: the way to tell a converted project
+from a stamped one is to compare `_SchemaHash` against a reference from the
+target version, and writing that value by hand made the project agree with
+itself. **A check you supply the answer to is not a check.**
+
+Before any project-level operation — a Mendix version upgrade, a Marketplace
+module, widget work — look for a skill first:
+
+```bash
+ls .claude/skills/                     # 90+ skills ship with mxcli
+mxcli init --sync-skills               # refresh them from the current binary
+```
+
+`mxcli --help` does not list them and the source has no command for them, so
+"there is no command for this" is not evidence that mxcli cannot do it. The
+upgrade above has a skill, `upgrade-mendix-version`, that names the exact trap
+it was walked into. Use `mxcli init --sync-skills`, never bare `mxcli init` —
+the latter regenerates this file and would delete everything you are reading.
+
 ## Script Validation (mxcli check)
 
 Before executing MDL scripts, validate them for syntax errors:

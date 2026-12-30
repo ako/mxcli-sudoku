@@ -1,9 +1,14 @@
 {
   "version": 1,
   "rules": [
+    "A11Y001",
+    "A11Y002",
+    "A11Y005",
     "ARCH001",
     "ARCH002",
     "ARCH003",
+    "ARCH004",
+    "ARCH005",
     "CONV001",
     "CONV002",
     "CONV003",
@@ -21,11 +26,21 @@
     "CONV015",
     "CONV016",
     "CONV017",
+    "CONV018",
+    "CONV019",
     "CONV020",
     "CONV021",
+    "CONV022",
+    "CONV023",
+    "CONV024",
+    "CONV026",
+    "CONV027",
+    "CONV028",
+    "CONV029",
     "CUSTOM001",
     "CUSTOM002",
     "DESIGN001",
+    "DESIGN002",
     "MDL-FLOW01",
     "MDL-MAP04",
     "MPR001",
@@ -48,6 +63,11 @@
     "MPR018",
     "MPR019",
     "MPR020",
+    "MPR021",
+    "MPR022",
+    "PERF002",
+    "PERF003",
+    "PERF004",
     "QUAL001",
     "QUAL002",
     "QUAL003",
@@ -67,8 +87,32 @@
     "SEC012",
     "SEC013"
   ],
-  "config": "4547f00a92b4a203",
+  "config": "38fc2b285261aa45",
   "findings": [
+    {
+      "rule": "ARCH003",
+      "document": "Sudoku.Cell",
+      "documentType": "Entity",
+      "message": "Entity 'Cell' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Sudoku.Game",
+      "documentType": "Entity",
+      "message": "Entity 'Game' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH003",
+      "document": "Sudoku.Move",
+      "documentType": "Entity",
+      "message": "Entity 'Move' has no business key. Add a UNIQUE NOT NULL attribute for cross-system identification."
+    },
+    {
+      "rule": "ARCH004",
+      "document": "Sudoku",
+      "documentType": "module",
+      "message": "Module Sudoku may hold more than one context: at least a fifth of its clustered documents fall in each of 2 clusters of the reference graph."
+    },
     {
       "rule": "CONV001",
       "document": "Sudoku.Cell",
@@ -293,12 +337,6 @@
     },
     {
       "rule": "CONV003",
-      "document": "MyFirstModule.Home_Web",
-      "documentType": "Page",
-      "message": "Page 'Home_Web' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
-    },
-    {
-      "rule": "CONV003",
       "document": "Sudoku.Game_Done",
       "documentType": "Page",
       "message": "Page 'Game_Done' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard)"
@@ -343,7 +381,7 @@
       "rule": "CONV008",
       "document": "ProjectSecurity",
       "documentType": "security",
-      "message": "Module role 'MyFirstModule.User' is mapped to 2 user roles: Administrator, User. Each module role should map to exactly one user role."
+      "message": "Module role 'Sudoku.User' is mapped to 2 user roles: Administrator, User. Each module role should map to exactly one user role."
     },
     {
       "rule": "CONV009",
@@ -463,24 +501,6 @@
       "rule": "CONV010",
       "document": "Sudoku.ACT_ApplyValue",
       "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ApplyValue' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ApplyValue",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ApplyValue' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ApplyValue",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ApplyValue' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ApplyValue",
-      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_ApplyValue' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
@@ -506,18 +526,6 @@
       "document": "Sudoku.ACT_ClearValue",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_ClearValue' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ClearValue",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ClearValue' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ClearValue",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ClearValue' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -655,18 +663,6 @@
       "rule": "CONV010",
       "document": "Sudoku.ACT_DealGame",
       "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_DealGame' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
@@ -680,42 +676,6 @@
       "document": "Sudoku.ACT_DealGame",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_DealGame' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealGame",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealGame' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -887,42 +847,6 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_DealMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealMix' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealMix' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealMix' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealMix' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealMix' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_DealMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_DealMix' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_Hint",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Hint' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
@@ -950,12 +874,6 @@
       "document": "Sudoku.ACT_Hint",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Hint' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Hint",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Hint' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1063,18 +981,6 @@
       "rule": "CONV010",
       "document": "Sudoku.ACT_MarkPeers",
       "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_MarkPeers' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_MarkPeers",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_MarkPeers' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_MarkPeers",
-      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_MarkPeers' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
@@ -1097,33 +1003,9 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_NewDiagonal",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewDiagonal' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewDiagonal",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewDiagonal' contains 'ShowPageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_NewEasy",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_NewEasy' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewEasy",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewEasy' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewEasy",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewEasy' contains 'ShowPageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1133,33 +1015,9 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_NewHard",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewHard' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewHard",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewHard' contains 'ShowPageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_NewJigsaw",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_NewJigsaw' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewJigsaw",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewJigsaw' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewJigsaw",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewJigsaw' contains 'ShowPageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1169,36 +1027,12 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_NewMedium",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewMedium' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewMedium",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewMedium' contains 'ShowPageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_NewMix",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_NewMix' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_NewMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewMix' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_NewMix",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_NewMix' contains 'ShowPageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_Redo",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Redo' contains 'ChangeObjectAction' action. Delegate business logic to a SUB_ microflow."
@@ -1238,24 +1072,12 @@
       "document": "Sudoku.ACT_Redo",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Redo' contains 'CreateVariableAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Redo",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Redo' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
       "document": "Sudoku.ACT_Redo",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Redo' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Redo",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Redo' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1483,24 +1305,6 @@
       "rule": "CONV010",
       "document": "Sudoku.ACT_Refresh",
       "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Refresh' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Refresh",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Refresh' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Refresh",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Refresh' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Refresh",
-      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Refresh' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
@@ -1526,12 +1330,6 @@
       "document": "Sudoku.ACT_Refresh",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Refresh' contains 'LoopedActivity' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Refresh",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Refresh' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1591,12 +1389,6 @@
       "rule": "CONV010",
       "document": "Sudoku.ACT_ResetBoard",
       "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ResetBoard' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ResetBoard",
-      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_ResetBoard' contains 'RetrieveAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
@@ -1694,48 +1486,12 @@
       "document": "Sudoku.ACT_SelectCell",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_SelectCell' contains 'CreateVariableAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SelectCell",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SelectCell' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SelectCell",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SelectCell' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SelectCell",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SelectCell' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SelectCell",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SelectCell' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SelectCell",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SelectCell' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
       "document": "Sudoku.ACT_SelectCell",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_SelectCell' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SelectCell",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SelectCell' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1763,21 +1519,9 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_Set1",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set1' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_Set2",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Set2' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Set2",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set2' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1787,21 +1531,9 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_Set3",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set3' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_Set4",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Set4' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Set4",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set4' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1811,21 +1543,9 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_Set5",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set5' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_Set6",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Set6' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Set6",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set6' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1835,21 +1555,9 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_Set7",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set7' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_Set8",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Set8' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Set8",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set8' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -1859,12 +1567,6 @@
     },
     {
       "rule": "CONV010",
-      "document": "Sudoku.ACT_Set9",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Set9' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
       "document": "Sudoku.ACT_SolveGrid",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_SolveGrid' contains 'ChangeVariableAction' action. Delegate business logic to a SUB_ microflow."
@@ -2078,18 +1780,6 @@
       "document": "Sudoku.ACT_SolveGrid",
       "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_SolveGrid' contains 'CreateVariableAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SolveGrid",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SolveGrid' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_SolveGrid",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_SolveGrid' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -2185,60 +1875,6 @@
       "rule": "CONV010",
       "document": "Sudoku.ACT_ToggleNote",
       "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_ToggleNote' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_ToggleNote",
-      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_ToggleNote' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
@@ -2299,19 +1935,7 @@
       "rule": "CONV010",
       "document": "Sudoku.ACT_Undo",
       "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Undo' contains 'ExclusiveMerge' activity. Delegate to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Undo",
-      "documentType": "Microflow",
       "message": "ACT_ microflow 'ACT_Undo' contains 'LogMessageAction' action. Delegate business logic to a SUB_ microflow."
-    },
-    {
-      "rule": "CONV010",
-      "document": "Sudoku.ACT_Undo",
-      "documentType": "Microflow",
-      "message": "ACT_ microflow 'ACT_Undo' contains 'MicroflowCallAction' action. Delegate business logic to a SUB_ microflow."
     },
     {
       "rule": "CONV010",
@@ -2354,94 +1978,10 @@
       "message": "Microflow 'Sudoku.TST_RefreshCounters' has a Commit action inside a loop. This causes N+1 database operations."
     },
     {
-      "rule": "CUSTOM002",
-      "document": "MyFirstModule.MyFirstLogic",
-      "documentType": "Microflow",
-      "message": "Microflow 'MyFirstLogic' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.NF_ToggleNotes",
-      "documentType": "Microflow",
-      "message": "Microflow 'NF_ToggleNotes' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_DealValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_DealValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_Describe",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_Describe' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_FixedGame",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_FixedGame' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenClassicValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenClassicValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenDiagonalValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenDiagonalValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenJigsawValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenJigsawValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_GenMixValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenMixValid' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_Hint",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_Hint' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_NoteMark",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_NoteMark' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_Play",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_Play' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_PlayThen",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_PlayThen' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_RefreshCounters",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_RefreshCounters' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
-    },
-    {
-      "rule": "CUSTOM002",
-      "document": "Sudoku.TST_RepairSolvesBack",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_RepairSolvesBack' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_)"
+      "rule": "CONV019",
+      "document": "Sudoku.Home",
+      "documentType": "Page",
+      "message": "Page 'Sudoku.Home' is reachable from navigation (the home page of the 'Responsive' profile, the 'Play Sudoku' menu item in the 'Responsive' profile) but has no URL, so it cannot be linked to or bookmarked."
     },
     {
       "rule": "DESIGN001",
@@ -2453,14 +1993,7 @@
       "rule": "DESIGN001",
       "document": "Sudoku.Game",
       "documentType": "Entity",
-      "message": "Entity 'Game' has 36 attributes (max: 10). Consider splitting into smaller entities."
-    },
-    {
-      "rule": "MPR008",
-      "document": "Sudoku.ACT_DealGame",
-      "documentId": "d359e4fb-b6b8-4c06-a759-535f06aa5be1",
-      "documentType": "microflow",
-      "message": "Activities '(merge)' (2355,80) and '(merge)' (2360,80) overlap in microflow 'Sudoku.ACT_DealGame'. Each MDL statement that creates a canvas activity needs its own @position annotation."
+      "message": "Entity 'Game' has 37 attributes (max: 10). Consider splitting into smaller entities."
     },
     {
       "rule": "MPR008",
@@ -2474,21 +2007,21 @@
       "document": "Sudoku.ACT_SolveGrid",
       "documentId": "848d4a49-4b61-4d3b-ab1f-8a97d323c326",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (2455,80) lies outside the loop 'loop' that contains it (box 14305x860) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (2475,80) lies outside the loop 'loop' that contains it (box 14960x1485) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
       "document": "Sudoku.ACT_SolveGrid",
       "documentId": "848d4a49-4b61-4d3b-ab1f-8a97d323c326",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (4712,80) lies outside the loop 'loop' that contains it (box 23619x1060) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (4875,80) lies outside the loop 'loop' that contains it (box 24680x2822) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
       "document": "Sudoku.ACT_SolveGrid",
       "documentId": "848d4a49-4b61-4d3b-ab1f-8a97d323c326",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (630,80) lies outside the loop 'loop' that contains it (box 1260x335) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (650,80) lies outside the loop 'loop' that contains it (box 1300x360) in microflow 'Sudoku.ACT_SolveGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
@@ -2537,7 +2070,7 @@
       "document": "Sudoku.SUB_ValidateGrid",
       "documentId": "996145a0-157f-46b3-af41-ac50bd2f7cf3",
       "documentType": "microflow",
-      "message": "Activity '(unnamed)' at (1242,80) lies outside the loop 'loop' that contains it (box 2735x335) in microflow 'Sudoku.SUB_ValidateGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
+      "message": "Activity '(unnamed)' at (1255,80) lies outside the loop 'loop' that contains it (box 2760x360) in microflow 'Sudoku.SUB_ValidateGrid'. The flow renders wrong in Studio Pro; mx check does not detect this."
     },
     {
       "rule": "MPR011",
@@ -2639,6 +2172,30 @@
       "message": "Microflow 'SUB_ValidateGrid' has complexity 20 (max: 10). Consider splitting into smaller microflows."
     },
     {
+      "rule": "QUAL002",
+      "document": "Sudoku",
+      "documentType": "Module",
+      "message": "Module 'Sudoku' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Sudoku.Game_Done",
+      "documentType": "Page",
+      "message": "Page 'Game_Done' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Sudoku.Game_Play",
+      "documentType": "Page",
+      "message": "Page 'Game_Play' has no documentation."
+    },
+    {
+      "rule": "QUAL002",
+      "document": "Sudoku.Home",
+      "documentType": "Page",
+      "message": "Page 'Home' has no documentation."
+    },
+    {
       "rule": "QUAL003",
       "document": "Sudoku.ACT_DealGame",
       "documentType": "Microflow",
@@ -2694,51 +2251,9 @@
     },
     {
       "rule": "QUAL004",
-      "document": "MyFirstModule.MyFirstLogic",
-      "documentType": "Microflow",
-      "message": "Microflow 'MyFirstLogic' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Sudoku.NF_ToggleNotes",
-      "documentType": "Microflow",
-      "message": "Microflow 'NF_ToggleNotes' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Sudoku.TST_DealValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_DealValid' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
       "document": "Sudoku.TST_Describe",
       "documentType": "Microflow",
       "message": "Microflow 'TST_Describe' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Sudoku.TST_GenClassicValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenClassicValid' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Sudoku.TST_GenDiagonalValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenDiagonalValid' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Sudoku.TST_GenJigsawValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenJigsawValid' is not called from anywhere."
-    },
-    {
-      "rule": "QUAL004",
-      "document": "Sudoku.TST_GenMixValid",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_GenMixValid' is not called from anywhere."
     },
     {
       "rule": "QUAL004",
@@ -2765,12 +2280,6 @@
       "message": "Microflow 'TST_RefreshCounters' is not called from anywhere."
     },
     {
-      "rule": "QUAL004",
-      "document": "Sudoku.TST_RepairSolvesBack",
-      "documentType": "Microflow",
-      "message": "Microflow 'TST_RepairSolvesBack' is not called from anywhere."
-    },
-    {
       "rule": "SEC001",
       "document": "Sudoku.Cell",
       "documentId": "ffeb4502-e66d-4f19-8e53-25436b648095",
@@ -2795,7 +2304,7 @@
       "rule": "SEC013",
       "document": "ProjectSecurity",
       "documentType": "security",
-      "message": "Security level is Off, so the runtime ignores the project's 5 pages granted to roles, 51 microflows or nanoflows granted to roles, 2 demo users: every user can open every page and read every row, and no demo user is created"
+      "message": "Security level is Off, so the runtime ignores the project's 4 pages granted to roles, 51 microflows or nanoflows granted to roles: every user can open every page and read every row, and no demo user is created"
     }
   ]
 }

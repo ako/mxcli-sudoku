@@ -95,6 +95,7 @@ begin
   declare $Logged boolean = false;
   declare $next integer = 0;
 
+  @caption 'Nothing to log?'
   if $Game = empty or $Cell = empty then
     return false;
   end if;
@@ -258,6 +259,7 @@ begin
 
   -- Notes mode writes a pencil mark instead of an answer. Only on a blank
   -- square: a filled square has nothing to pencil.
+  @caption 'Pencil a note?'
   if $Game/"NotesMode" and $Cell/"Value" = empty then
     call microflow Sudoku.ACT_ToggleNote(Cell = $Cell, Digit = $Digit);
     set $Applied = true;

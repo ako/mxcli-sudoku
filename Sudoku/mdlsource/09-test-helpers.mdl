@@ -75,6 +75,7 @@ begin
   if length($Grid) != 81 then
     set $verdict = 'length ' + toString(length($Grid));
   end if;
+  @caption 'Grid incomplete?'
   if $verdict = 'OK' and find($Grid, '0') >= 0 then
     set $verdict = 'incomplete';
   end if;
@@ -147,6 +148,7 @@ begin
     end while;
     -- A region map naming fewer than nine squares for a unit is itself a
     -- defect, and one that would otherwise pass every duplicate check.
+    @caption 'Unit not nine squares?'
     if $verdict = 'OK' and length($seen) != 9 then
       set $verdict = 'unit ' + toString($u) + ' size ' + toString(length($seen));
     end if;
@@ -295,6 +297,7 @@ begin
     set $j = 0;
     while $j < 3 and $verdict = 'OK'
     begin
+      @caption 'Overlap mismatch?'
       if substring($a, (6 + $i) * 9 + 6 + $j, 1) != substring($b, $i * 9 + $j, 1) then
         set $verdict = 'overlap ' + toString($i) + ' ' + toString($j);
       end if;
@@ -601,10 +604,15 @@ begin
               + substring($grid, $idx + 1, 80 - $idx);
   end loop;
 
+  -- The board's own region map, not ''. A Jigsaw dealt under nine irregular
+  -- regions and then validated under the 3x3 boxes fails on its first region
+  -- ('unit 1') -- a correct verdict about the wrong rule set, which is why
+  -- this helper used to be callable for Classic and Diagonal only. Game
+  -- stores '' for both of those, so they are unaffected.
   $v = call microflow Sudoku.SUB_ValidateGrid(
     Grid = $grid,
     Diagonal = $Variant = Sudoku."Variant".Diagonal,
-    Regions = '');
+    Regions = $Game/"RegionMap");
   set $verdict = $v;
   return $verdict;
 end;

@@ -7,12 +7,24 @@
 // Hint rather than faking a finished state.
 const { chromium } = require('playwright');
 const path = require('path');
+const fs = require('fs');
 const OUT = path.join(__dirname, '..', 'docs', 'screenshots');
 
+// Where Chromium lives. The pinned per-build path this used to hardcode
+// (/opt/pw-browsers/chromium-1194/chrome-linux/chrome) moves whenever the image
+// bumps Playwright, so it had already gone stale. Prefer the stable symlink the
+// image provides, fall back to the older layout, and let Playwright find its own
+// download if neither is there.
+const CHROME = [
+  process.env.CHROME_PATH,
+  '/opt/pw-browsers/chromium',
+  '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+].find((p) => p && fs.existsSync(p));
+
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const b = await chromium.launch(CHROME ? { executablePath: CHROME } : {});
   const p = await b.newPage({ viewport: { width: 1280, height: 980 }, deviceScaleFactor: 2 });
-  require('fs').mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(OUT, { recursive: true });
   // Clip to the content: these pages are much shorter than the viewport, and a
   // screenshot that is two-thirds empty background reads as a broken layout.
   const shot = async (name) => {

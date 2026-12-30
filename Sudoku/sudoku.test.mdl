@@ -513,3 +513,16 @@ $result = CALL MICROFLOW Sudoku.TST_DealValid(Variant = Sudoku.Variant.Classic);
  */
 $result = CALL MICROFLOW Sudoku.TST_DealValid(Variant = Sudoku.Variant.Diagonal);
 /
+
+/**
+ * The jigsaw deal, which nothing validated until Game.RegionMap existed.
+ * Its nine regions are irregular and chosen per deal, so a region index
+ * written to the wrong Cell is exactly the defect the box-shaped variants
+ * cannot expose. TST_GenJigsawValid covers the generator; this covers the
+ * step that turns its grid into 81 rows.
+ *
+ * @test a dealt jigsaw board is valid under its own regions
+ * @expect $result = 'OK'
+ */
+$result = CALL MICROFLOW Sudoku.TST_DealValid(Variant = Sudoku.Variant.Jigsaw);
+/

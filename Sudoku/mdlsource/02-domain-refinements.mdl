@@ -165,6 +165,25 @@ alter entity Sudoku."Game"
   /** Rule set this board is played under */
   add attribute "Variant": Enumeration(Sudoku."Variant") default Classic;
 
+alter entity Sudoku."Game"
+  /**
+   * The 81-character region map a Jigsaw board was dealt under, '' for every
+   * other variant (which means the nine 3x3 boxes, the same convention
+   * SUB_ValidateGrid's Regions parameter uses).
+   *
+   * Variant says a board is a Jigsaw; it does not say WHICH nine irregular
+   * regions. The generator picks them per deal and, before this, dropped them
+   * on the floor: the map survived only as border classes on Cell.CellClass,
+   * which record where a region edge is and not which region a square belongs
+   * to. So a stored Jigsaw game could be drawn but not re-checked -- nothing,
+   * including the test suite, could answer "is this board legal?" for it.
+   *
+   * Play-time conflict detection does not need it, because a square is judged
+   * against its own SolutionValue rather than against its peers. This exists
+   * so the board is self-describing after the deal.
+   */
+  add attribute "RegionMap": string(81);
+
 /**
  * One reversible change to a square, forming the undo/redo log.
  *
